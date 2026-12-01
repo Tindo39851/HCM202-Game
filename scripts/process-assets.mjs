@@ -215,6 +215,17 @@ async function fileExists(filePath) {
   }
 }
 
+async function resolveRawPath(rawFilename) {
+  const direct = path.join(RAW_DIR, rawFilename);
+  if (await fileExists(direct)) return direct;
+  const parsed = path.parse(rawFilename);
+  for (const ext of ['.png', '.webp', '.jpeg']) {
+    const candidate = path.join(RAW_DIR, `${parsed.name}${ext}`);
+    if (await fileExists(candidate)) return candidate;
+  }
+  return null;
+}
+
 function colorDist(r1, g1, b1, r2, g2, b2) {
   return Math.abs(r1 - r2) + Math.abs(g1 - g2) + Math.abs(b1 - b2);
 }
@@ -465,8 +476,7 @@ function findOpaqueBounds(buf, width, height) {
   };
 }
 
-async function processBackground(item) {
-  const srcPath = path.join(RAW_DIR, item.raw);
+async function processBackground(item, srcPath) {
   const outPath = path.join(PUBLIC_ASSETS_DIR, item.out);
   await fs.mkdir(path.dirname(outPath), { recursive: true });
 
@@ -491,8 +501,7 @@ async function processBackground(item) {
   };
 }
 
-async function processSprite(item) {
-  const srcPath = path.join(RAW_DIR, item.raw);
+async function processSprite(item, srcPath) {
   const outPath = path.join(PUBLIC_ASSETS_DIR, item.out);
   await fs.mkdir(path.dirname(outPath), { recursive: true });
 
@@ -691,16 +700,20 @@ async function buildAllContactSheet(sheetPaths) {
 }
 
 async function main() {
+  await fs.mkdir(RAW_DIR, { recursive: true });
+
   const processedBackgrounds = [];
   for (const bg of ASSETS_CONFIG.backgrounds) {
-    if (await fileExists(path.join(RAW_DIR, bg.raw))) {
-      processedBackgrounds.push(await processBackground(bg));
+    const srcPath = await resolveRawPath(bg.raw);
+    if (srcPath) {
+      processedBackgrounds.push(await processBackground(bg, srcPath));
     }
   }
   const processedSprites = [];
   for (const sp of ASSETS_CONFIG.sprites) {
-    if (await fileExists(path.join(RAW_DIR, sp.raw))) {
-      processedSprites.push(await processSprite(sp));
+    const srcPath = await resolveRawPath(sp.raw);
+    if (srcPath) {
+      processedSprites.push(await processSprite(sp, srcPath));
     }
   }
 
