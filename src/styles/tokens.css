@@ -1,0 +1,49 @@
+:root {
+  --bg-void: #0b0914;
+  --bg-obsidian: #12101e;
+  --bg-slate: #1e1b33;
+  --bg-indigo: #2d284d;
+
+  --gold-bright: #f5c451;
+  --gold-antique: #d9902b;
+  --parchment: #f8f1dc;
+  --muted-text: #b7b2d4;
+
+  --crimson: #d9383a;
+  --ember: #ef6c35;
+  --emerald: #3ba86b;
+  --sky-crystal: #4cc9f0;
+
+  --font-display: 'Pixelify Sans', 'VT323', monospace;
+  --font-mono-pixel: 'VT323', monospace;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+
+  --pixel-border: 3px solid var(--gold-bright);
+  --pixel-shadow: 0 4px 0 #090711, inset 0 0 0 2px rgba(245, 196, 81, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-void);
+  color: var(--parchment);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+.pixel-font {
+  font-family: var(--font-display);
+}
