@@ -197,8 +197,8 @@ export async function runStage4Tests() {
     }
     checks += 1;
   }
-  assert.ok(readyAssets >= 5, 'Should have at least 5 approved Stage 4.1 v2 assets ready');
-  assert.ok(unreadyAssets >= 0);
+  assert.equal(readyAssets, 25, 'All 25 assets in manifest must be ready');
+  assert.equal(unreadyAssets, 0, 'No assets in manifest should remain pending');
 
   // 2. FIX-07: NOTE_FREQ & BGM_TRACKS validation (no missing Fs3 note or redundant checks)
   Object.entries(BGM_TRACKS).forEach(([trackName, track]) => {
@@ -361,10 +361,36 @@ export async function runStage4Tests() {
     buildPhasePropsPlan(2, GAME_STATUS.QUESTION, { mapFragments: 0 }, () => true),
     []
   );
-  assert.equal(
-    buildPhasePropsPlan(2, GAME_STATUS.QUESTION, { mapFragments: 3 }, (k) => k === 'icn-map-fragment').length,
-    3
+  // Khi cả prp-map-pieces và icn-map-fragment cùng ready, phải ưu tiên prp-map-pieces và cropRatioX đúng
+  const bothReadyPlan = buildPhasePropsPlan(2, GAME_STATUS.QUESTION, { mapFragments: 2 }, () => true);
+  assert.equal(bothReadyPlan.length, 1);
+  assert.equal(bothReadyPlan[0].key, 'prp-map-pieces');
+  assert.equal(bothReadyPlan[0].cropRatioX, 0.5);
+
+  const bothReadyFullPlan = buildPhasePropsPlan(2, GAME_STATUS.QUESTION, { mapFragments: 4 }, () => true);
+  assert.equal(bothReadyFullPlan.length, 1);
+  assert.equal(bothReadyFullPlan[0].key, 'prp-map-pieces');
+  assert.equal(bothReadyFullPlan[0].cropRatioX, 1);
+  assert.ok(
+    bothReadyFullPlan[0].x >= 340 &&
+      bothReadyFullPlan[0].x <= 985 &&
+      bothReadyFullPlan[0].y >= 380 &&
+      bothReadyFullPlan[0].y <= 560 &&
+      bothReadyFullPlan[0].scale >= 1.0,
+    'prp-map-pieces phải nằm trong vùng an toàn giữa/dưới không bị panel UI che'
   );
+
+  // Khi prp-map-pieces chưa ready nhưng icn-map-fragment ready, phải fallback sang icon theo đúng số mảnh
+  const fallbackIconPlan = buildPhasePropsPlan(
+    2,
+    GAME_STATUS.QUESTION,
+    { mapFragments: 3 },
+    (k) => k === 'icn-map-fragment'
+  );
+  assert.equal(fallbackIconPlan.length, 3);
+  assert.ok(fallbackIconPlan.every((item) => item.key === 'icn-map-fragment'));
+
+  // Khi chỉ prp-map-pieces ready, vẫn trả về prop chính với cropRatioX đúng
   const croppedPieces = buildPhasePropsPlan(
     2,
     GAME_STATUS.QUESTION_REVIEW,
@@ -372,6 +398,7 @@ export async function runStage4Tests() {
     (k) => k === 'prp-map-pieces'
   );
   assert.equal(croppedPieces.length, 1);
+  assert.equal(croppedPieces[0].key, 'prp-map-pieces');
   assert.equal(croppedPieces[0].cropRatioX, 0.5);
   assert.deepEqual(
     buildPhasePropsPlan(2, GAME_STATUS.QUESTION, { mapFragments: 4 }, () => false),
@@ -390,15 +417,28 @@ export async function runStage4Tests() {
     ),
     []
   );
-  assert.equal(
-    buildPhasePropsPlan(
-      4,
-      GAME_STATUS.QUESTION,
-      { unlockedBuildings: ['school', 'hospital'] },
-      () => true
-    ).length,
-    2
+  const phase4AllBuildings = buildPhasePropsPlan(
+    4,
+    GAME_STATUS.QUESTION,
+    { unlockedBuildings: ['school', 'hospital', 'housing', 'community'] },
+    () => true
   );
+  assert.deepEqual(
+    phase4AllBuildings.map((item) => item.key),
+    ['prp-city-school', 'prp-city-hospital', 'prp-city-housing', 'prp-city-community']
+  );
+  phase4AllBuildings.forEach((b, idx) => {
+    assert.ok(
+      b.x >= 340 && b.x <= 985 && b.y >= 380 && b.y <= 560,
+      `${b.key} phải nằm trong vùng an toàn giữa/dưới giữa hai sidebar`
+    );
+    if (idx > 0) {
+      assert.ok(
+        b.x - phase4AllBuildings[idx - 1].x >= 120,
+        `Khoảng cách giữa ${phase4AllBuildings[idx - 1].key} và ${b.key} phải >= 120px để tránh đè nhau`
+      );
+    }
+  });
   checks += 1;
 
   // 8. FIX-06: Shared renderHeartsStrip & renderPixelIcon with fallback + ready asset

@@ -149,7 +149,7 @@ export const ASSET_MANIFEST = [
     "key": "prp-map-pieces",
     "category": "props",
     "url": "/assets/props/map-pieces.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "PRP-03",
@@ -163,7 +163,7 @@ export const ASSET_MANIFEST = [
     "key": "prp-city-hospital",
     "category": "props",
     "url": "/assets/props/city-hospital.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "PRP-05",
@@ -177,7 +177,7 @@ export const ASSET_MANIFEST = [
     "key": "prp-city-community",
     "category": "props",
     "url": "/assets/props/city-community.png",
-    "ready": false
+    "ready": true
   }
 ];
 

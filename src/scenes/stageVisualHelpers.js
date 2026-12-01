@@ -1,10 +1,10 @@
 import { GAME_STATUS } from '../config/constants.js';
 
 const PHASE4_BUILDING_POSITIONS = [
-  { key: 'school', tex: 'prp-city-school', x: 260 },
-  { key: 'hospital', tex: 'prp-city-hospital', x: 510 },
-  { key: 'housing', tex: 'prp-city-housing', x: 770 },
-  { key: 'community', tex: 'prp-city-community', x: 1020 }
+  { key: 'school', tex: 'prp-city-school', x: 428 },
+  { key: 'hospital', tex: 'prp-city-hospital', x: 584 },
+  { key: 'housing', tex: 'prp-city-housing', x: 740 },
+  { key: 'community', tex: 'prp-city-community', x: 896 }
 ];
 
 export function isQuestionScreenStatus(status) {
@@ -45,27 +45,27 @@ export function buildPhasePropsPlan(phase, status, prog = {}, hasTexture = () =>
     const count = Math.max(0, Math.min(4, Number(prog.mapFragments) || 0));
     if (count === 0) return [];
 
-    if (hasTexture('icn-map-fragment')) {
-      return Array.from({ length: count }, (_, idx) => ({
-        key: 'icn-map-fragment',
-        x: 460 + idx * 120,
-        y: 115,
-        scale: 0.85,
-        alpha: 0.85
-      }));
-    }
-
     if (hasTexture('prp-map-pieces')) {
       return [
         {
           key: 'prp-map-pieces',
-          x: 640,
-          y: 118,
-          scale: 0.9,
-          alpha: 0.88,
+          x: 662,
+          y: 472,
+          scale: 1.2,
+          alpha: 0.96,
           cropRatioX: count / 4
         }
       ];
+    }
+
+    if (hasTexture('icn-map-fragment')) {
+      return Array.from({ length: count }, (_, idx) => ({
+        key: 'icn-map-fragment',
+        x: 497 + idx * 110,
+        y: 472,
+        scale: 1.05,
+        alpha: 0.94
+      }));
     }
 
     return [];
@@ -79,9 +79,9 @@ export function buildPhasePropsPlan(phase, status, prog = {}, hasTexture = () =>
         props.push({
           key: b.tex,
           x: b.x,
-          y: 145,
-          scale: 0.75,
-          alpha: 0.72
+          y: 474,
+          scale: 0.8,
+          alpha: 0.96
         });
       }
     });
