@@ -1,3 +1,5 @@
+import { audioEngine } from '../audio/AudioEngine.js';
+import { getAssetUrlIfReady } from '../config/assetManifest.js';
 import { GAME_STATUS } from '../config/constants.js';
 import { PHASES } from '../data/phases.js';
 import { gameStore, getRemainingSeconds } from '../state/GameStore.js';
@@ -8,6 +10,7 @@ import { escapeHtml } from '../utils/html.js';
 import { renderMainMenu } from './MainMenuUI.js';
 import { renderQuestionView, renderTiebreakerView } from './QuestionOverlay.js';
 import { renderSetupModal } from './SetupTeamsModal.js';
+import { renderHeartsStrip } from './hudIcons.js';
 
 /**
  * Điều phối toàn bộ DOM Overlay 16:9 theo trạng thái của GameStore.
@@ -19,6 +22,7 @@ export class OverlayManager {
     this.activeModal = null;
     this.confirmResetInMenu = false;
     this.lastRenderKey = '';
+    this.lastTickSecond = null;
 
     this.unsubscribe = gameStore.subscribe((state) => {
       const renderKey = `${state.revision}:${state.status}:${this.activeModal || ''}:${this.confirmResetInMenu}`;
@@ -31,13 +35,22 @@ export class OverlayManager {
     this.timerInterval = setInterval(() => {
       const state = gameStore.getState();
       const timerEl = this.root.querySelector('[data-game-timer]');
-      if (!timerEl) return;
+      if (!timerEl) {
+        this.lastTickSecond = null;
+        return;
+      }
       const sec = getRemainingSeconds(state);
       timerEl.textContent = `${sec}s`;
       if (sec <= 5 && state.timer.running) {
         timerEl.classList.add('urgent');
       } else {
         timerEl.classList.remove('urgent');
+      }
+      if (state.timer.running && sec > 0 && sec <= 5 && sec !== this.lastTickSecond) {
+        this.lastTickSecond = sec;
+        audioEngine.playSfx('timer-tick');
+      } else if (!state.timer.running || sec > 5 || sec <= 0) {
+        this.lastTickSecond = null;
       }
       if (state.timer.running && sec <= 0) {
         gameStore.checkTimerExpiry();
@@ -116,6 +129,7 @@ export class OverlayManager {
             <div style="font-size: 13px; color: var(--muted-text);">Hoàn thành thử thách từng khu vực để mở khóa vùng đất tiếp theo (${state.unlockedPhase}/5 đã mở)</div>
           </div>
           <div style="display: flex; gap: 8px;">
+            <button class="rpg-btn secondary" data-map="mute">${state.settings?.muted ? '🔇 Tắt tiếng' : '🔊 Âm thanh'}</button>
             <button class="rpg-btn secondary" data-map="menu">Menu</button>
             <button class="rpg-btn secondary" data-map="setup">Đổi tên đội</button>
             <button class="rpg-btn secondary" data-map="drawer">Host (H)</button>
@@ -132,6 +146,7 @@ export class OverlayManager {
             );
             const isDone = evalResult.isNaturallyCompleted || evalResult.overridden;
             const nodeCls = isDone ? 'completed' : isUnlocked ? 'unlocked' : 'locked';
+            const lockIconUrl = getAssetUrlIfReady('icn-map-lock');
 
             return `
               <div class="rpg-panel phase-node-card ${nodeCls}">
@@ -150,7 +165,9 @@ export class OverlayManager {
                     ? `<button class="rpg-btn ${isDone ? 'emerald' : ''}" data-start-phase="${phase.id}">
                         ${isDone ? `Chơi lại Phase 0${phase.id}` : `Vào Phase 0${phase.id} ▶`}
                       </button>`
-                    : `<span style="font-size: 12px; color: var(--muted-text);">🔒 Hoàn thành Phase 0${phase.id - 1} để mở</span>`
+                    : `<span style="font-size: 12px; color: var(--muted-text); display: inline-flex; align-items: center; justify-content: center; gap: 4px;">
+                        ${lockIconUrl ? `<img class="pixel-hud-icon" src="${lockIconUrl}" alt="Locked" />` : '🔒'} Hoàn thành Phase 0${phase.id - 1} để mở
+                      </span>`
                 }
               </div>
             `;
@@ -161,13 +178,20 @@ export class OverlayManager {
           ${state.teams
             .map(
               (t) =>
-                `<span><strong style="color:${escapeHtml(t.color)};">● ${escapeHtml(t.name)}</strong>: ${t.score}đ (${'❤️'.repeat(t.lives)})</span>`
+                `<span><strong style="color:${escapeHtml(t.color)};">● ${escapeHtml(t.name)}</strong>: ${t.score}đ (${renderHeartsStrip(t.lives, t.maxLives)})</span>`
             )
             .join('')}
         </div>
       </div>
     `;
 
+    this.root.querySelector('[data-map="mute"]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const nextMuted = !gameStore.getState().settings?.muted;
+      audioEngine.unlock();
+      audioEngine.applySettings({ muted: nextMuted });
+      gameStore.updateSettings({ muted: nextMuted });
+    });
     this.root.querySelector('[data-map="menu"]')?.addEventListener('click', () => {
       gameStore.goToMenu();
     });
@@ -265,7 +289,7 @@ export class OverlayManager {
                   <td class="pixel-font" style="color: var(--gold-bright);">#${idx + 1}</td>
                   <td><strong style="color: ${escapeHtml(team.color)};">● ${escapeHtml(team.name)}</strong></td>
                   <td class="pixel-font" style="font-size: 18px;">${team.score}</td>
-                  <td>${'❤️'.repeat(team.lives)}${'🖤'.repeat(Math.max(0, team.maxLives - team.lives))}</td>
+                  <td>${renderHeartsStrip(team.lives, team.maxLives)}</td>
                   <td>${team.correctCount}</td>
                 </tr>
               `
@@ -309,6 +333,10 @@ export class OverlayManager {
     const leaders = getTopTiedTeams(state.teams);
     const awards = computeAwards(state.teams);
     const bossHp = state.phaseProgress?.[5]?.bossHp ?? 100;
+    const trophyUrl = getAssetUrlIfReady('icn-trophy-gold');
+    const trophyPrefix = trophyUrl
+      ? `<img class="pixel-hud-icon" style="width:28px;height:28px;vertical-align:middle;margin-right:6px;" src="${trophyUrl}" alt="Trophy" />`
+      : '🏆 ';
 
     this.root.innerHTML = `
       <div class="summary-screen">
@@ -318,10 +346,10 @@ export class OverlayManager {
             <h2 class="menu-title" style="font-size: clamp(22px, 2.5vw, 34px);">
               ${
                 coChampion
-                  ? `🏆 ĐỒNG HẠNG NHẤT: ${leaders.map((t) => escapeHtml(t.name)).join(' & ')}`
+                  ? `${trophyPrefix}ĐỒNG HẠNG NHẤT: ${leaders.map((t) => escapeHtml(t.name)).join(' & ')}`
                   : isTied
                   ? '⚔ ĐANG HÒA ĐIỂM HẠNG NHẤT!'
-                  : `🏆 VÔ ĐỊCH: ${escapeHtml(ranked[0]?.name || '—')}`
+                  : `${trophyPrefix}VÔ ĐỊCH: ${escapeHtml(ranked[0]?.name || '—')}`
               }
             </h2>
           </div>
@@ -356,7 +384,7 @@ export class OverlayManager {
                   <td class="pixel-font" style="color: var(--gold-bright);">#${idx + 1}</td>
                   <td><strong style="color: ${escapeHtml(team.color)};">● ${escapeHtml(team.name)}</strong></td>
                   <td class="pixel-font" style="font-size: 18px;">${team.score}</td>
-                  <td>${'❤️'.repeat(team.lives)}${'🖤'.repeat(Math.max(0, team.maxLives - team.lives))}</td>
+                  <td>${renderHeartsStrip(team.lives, team.maxLives)}</td>
                   <td>${team.correctCount}</td>
                   <td>${team.phase4And5Score || 0}đ</td>
                 </tr>

@@ -689,14 +689,55 @@
 }
 
 .pixel-guide-portrait {
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   background: #2b2452;
   border: 2px solid var(--gold-bright);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 24px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.pixel-guide-portrait.boss-portrait {
+  background: #2e1118;
+  border-color: #ef5350;
+}
+
+.pixel-guide-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.pixel-guide-portrait img.guide-npc-flip {
+  transform: scaleX(-1);
+}
+
+.pixel-hud-icon {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  vertical-align: middle;
+}
+
+.settings-slider-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  background: rgba(14, 12, 26, 0.72);
+  border: 1px solid #473f78;
+}
+
+.settings-slider-row input[type='range'] {
+  width: 52%;
+  accent-color: var(--gold-bright);
 }
 
 /* Phase Complete / Result */

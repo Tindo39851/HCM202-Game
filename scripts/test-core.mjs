@@ -26,6 +26,7 @@ import {
   createTeams,
   renameTeamsList
 } from '../src/systems/TeamManager.js';
+import { runStage4Tests } from './test-stage4.mjs';
 
 // ---- Mock Sync Bus dùng chung cho 2 GameStore (host & game) trong Node ----
 function createMockBus(initialStorage = null) {
@@ -496,4 +497,7 @@ hostStore.destroy();
 gameTabStore.destroy();
 singletonGameStore.destroy();
 
-console.log('ALL STAGE 2.1 + STAGE 3 CORE TESTS PASSED');
+const stage4Result = await runStage4Tests();
+console.log(
+  `ALL STAGE 2.1 + STAGE 3 + STAGE 4 TESTS PASSED (+${stage4Result.checks} Stage 4 checks)`
+);

@@ -699,6 +699,78 @@ async function buildAllContactSheet(sheetPaths) {
   return allPath;
 }
 
+const MANIFEST_KEY_BY_ID = {
+  'BG-01': 'bg-menu-village',
+  'BG-02': 'bg-world-map',
+  'BG-03': 'bg-phase1-origin',
+  'BG-04': 'bg-phase2-journey',
+  'BG-05': 'bg-phase3-pillars',
+  'BG-06': 'bg-phase4-city',
+  'BG-07': 'bg-phase5-boss',
+  'CHR-01': 'chr-npc-guide',
+  'CHR-02': 'chr-hero-explorer',
+  'CHR-03': 'chr-boss-barriers',
+  'ICN-01': 'icn-scroll',
+  'ICN-02': 'icn-shield',
+  'ICN-03': 'icn-crystal',
+  'ICN-04': 'icn-coin',
+  'ICN-05': 'icn-heart-full',
+  'ICN-06': 'icn-heart-empty',
+  'ICN-07': 'icn-map-lock',
+  'ICN-08': 'icn-trophy-gold',
+  'ICN-09': 'icn-map-fragment',
+  'PRP-01': 'prp-village-gate',
+  'PRP-02': 'prp-map-pieces',
+  'PRP-03': 'prp-city-school',
+  'PRP-04': 'prp-city-hospital',
+  'PRP-05': 'prp-city-housing',
+  'PRP-06': 'prp-city-community'
+};
+
+async function syncAssetManifest() {
+  const entries = [];
+  for (const bg of ASSETS_CONFIG.backgrounds) {
+    entries.push({
+      id: bg.id,
+      key: MANIFEST_KEY_BY_ID[bg.id],
+      category: 'backgrounds',
+      url: `/assets/${bg.out}`,
+      ready: await fileExists(path.join(PUBLIC_ASSETS_DIR, bg.out))
+    });
+  }
+  for (const sp of ASSETS_CONFIG.sprites) {
+    entries.push({
+      id: sp.id,
+      key: MANIFEST_KEY_BY_ID[sp.id],
+      category: sp.category,
+      url: `/assets/${sp.out}`,
+      ready: await fileExists(path.join(PUBLIC_ASSETS_DIR, sp.out))
+    });
+  }
+
+  const content = `/**
+ * Manifest cho 25 Pixel Art asset theo 05-ASSET-LIST.md & Official Art Bible v2.0.
+ * Chỉ những asset có \`ready: true\` mới được Phaser preload và DOM sử dụng để tránh 404.
+ * Script \`scripts/process-assets.mjs\` tự động cập nhật trạng thái \`ready\` theo file trong \`public/assets/\`.
+ */
+export const ASSET_MANIFEST = ${JSON.stringify(entries, null, 2)};
+
+export const ASSET_BY_KEY = Object.fromEntries(ASSET_MANIFEST.map((item) => [item.key, item]));
+
+export function getReadyAssets() {
+  return ASSET_MANIFEST.filter((item) => item.ready);
+}
+
+export function getAssetUrlIfReady(key) {
+  const entry = ASSET_BY_KEY[key];
+  return entry?.ready ? entry.url : null;
+}
+`;
+  const manifestPath = path.join(ROOT, 'src', 'config', 'assetManifest.js');
+  await fs.writeFile(manifestPath, content, 'utf8');
+  return entries.filter((e) => e.ready).length;
+}
+
 async function main() {
   await fs.mkdir(RAW_DIR, { recursive: true });
 
@@ -745,8 +817,10 @@ async function main() {
     180
   );
   const allSheet = await buildAllContactSheet([bgSheet, charSheet, iconSheet, propSheet]);
+  const readyCount = await syncAssetManifest();
 
   console.log('Contact sheets:', { bgSheet, charSheet, iconSheet, propSheet, allSheet });
+  console.log(`Synced assetManifest.js: ${readyCount}/25 ready`);
 
   const totalBytes = results.reduce((sum, r) => sum + r.bytes, 0);
   console.table(

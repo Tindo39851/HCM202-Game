@@ -1,7 +1,12 @@
 import './styles/tokens.css';
 import './styles/rpg-ui.css';
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH } from './config/constants.js';
+import {
+  audioEngine,
+  resolveRoundGradedSfx,
+  shouldPlayDelegatedClickSfx
+} from './audio/AudioEngine.js';
+import { GAME_HEIGHT, GAME_STATUS, GAME_WIDTH } from './config/constants.js';
 import { BootScene } from './scenes/BootScene.js';
 import { MainMenuScene } from './scenes/MainMenuScene.js';
 import { StageScene } from './scenes/StageScene.js';
@@ -54,6 +59,43 @@ export function mountGameApp(rootEl) {
   const hostDrawer = new HostDrawer(drawerRoot);
   const overlayManager = new OverlayManager(overlayRoot, { hostDrawer });
 
+  const resolveBgmForState = (state) => {
+    switch (state.status) {
+      case GAME_STATUS.PHASE_COMPLETE:
+      case GAME_STATUS.RESULT:
+        return 'bgm-victory';
+      case GAME_STATUS.QUESTION:
+      case GAME_STATUS.QUESTION_REVIEW:
+        return state.currentPhase === 5 ? 'bgm-boss' : 'bgm-question';
+      case GAME_STATUS.TIE_BREAKER:
+        return 'bgm-question';
+      case GAME_STATUS.MENU:
+      case GAME_STATUS.SETUP:
+      case GAME_STATUS.WORLD_MAP:
+      default:
+        return 'bgm-menu-map';
+    }
+  };
+
+  const syncAudioState = (state) => {
+    audioEngine.applySettings(state.settings);
+    audioEngine.playBgm(resolveBgmForState(state));
+  };
+
+  const handleUserUnlock = () => {
+    audioEngine.unlock();
+  };
+  const handleButtonClick = (e) => {
+    if (shouldPlayDelegatedClickSfx(e.target)) {
+      audioEngine.unlock();
+      audioEngine.playSfx('click');
+    }
+  };
+
+  window.addEventListener('pointerdown', handleUserUnlock, { passive: true });
+  window.addEventListener('keydown', handleUserUnlock, { passive: true });
+  rootEl.addEventListener('click', handleButtonClick);
+
   let bootCompleted = false;
   let activeSceneKey = null;
 
@@ -78,6 +120,9 @@ export function mountGameApp(rootEl) {
     activeSceneKey = targetKey;
   };
 
+  const initialState = gameStore.getState();
+  syncAudioState(initialState);
+
   game.events.once('boot-ready', (initialScene) => {
     bootCompleted = true;
     activeSceneKey = initialScene;
@@ -86,6 +131,7 @@ export function mountGameApp(rootEl) {
 
   const unsubStore = gameStore.subscribe((state) => {
     syncActiveScene(state.status);
+    syncAudioState(state);
   });
 
   let timeUpCount = 0;
@@ -94,11 +140,30 @@ export function mountGameApp(rootEl) {
       timeUpCount += 1;
     }
 
+    if (event === 'ROUND_GRADED') {
+      const sfx = resolveRoundGradedSfx(data);
+      if (sfx) {
+        audioEngine.playSfx(sfx);
+      }
+    } else if (event === 'ITEM_USED') {
+      audioEngine.playSfx('item-use');
+    } else if (event === 'TIME_UP') {
+      audioEngine.playSfx('time-up');
+    } else if (event === 'PHASE_COMPLETED' || event === 'PHASE_OVERRIDDEN') {
+      audioEngine.playSfx('phase-unlock');
+    } else if (event === 'GAME_ENDED') {
+      audioEngine.playSfx('confetti');
+    }
+
     const stageScene = game.scene.getScene(SCENE_KEYS.STAGE);
     if (!stageScene || !game.scene.isActive(SCENE_KEYS.STAGE)) return;
 
     if (event === 'ROUND_GRADED') {
-      if (data.anyCorrect) stageScene.playSuccessBurst();
+      if (data.bossHit && typeof stageScene.playBossHit === 'function') {
+        stageScene.playBossHit();
+      } else if (data.anyCorrect) {
+        stageScene.playSuccessBurst();
+      }
       if (data.anyLostLife) stageScene.playWrongShake();
     } else if (event === 'ITEM_USED') {
       stageScene.playItemPulse();
@@ -111,7 +176,8 @@ export function mountGameApp(rootEl) {
     window.__HCM202_RUNTIME__ = {
       getActiveScenes: () => game.scene.getScenes(true).map((s) => s.scene.key),
       getTimeUpCount: () => timeUpCount,
-      getDrawerMetrics: () => hostDrawer.getDebugMetrics()
+      getDrawerMetrics: () => hostDrawer.getDebugMetrics(),
+      getAudioState: () => audioEngine.getDebugState()
     };
   }
 
@@ -120,10 +186,14 @@ export function mountGameApp(rootEl) {
     overlayManager,
     hostDrawer,
     destroy: () => {
+      window.removeEventListener('pointerdown', handleUserUnlock);
+      window.removeEventListener('keydown', handleUserUnlock);
+      rootEl.removeEventListener('click', handleButtonClick);
       unsubStore?.();
       unsubEvents?.();
       overlayManager.destroy();
       hostDrawer.destroy();
+      audioEngine.destroy();
       game.destroy(true);
     }
   };

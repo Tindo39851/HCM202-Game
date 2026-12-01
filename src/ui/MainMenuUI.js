@@ -1,3 +1,4 @@
+import { audioEngine } from '../audio/AudioEngine.js';
 import { gameStore } from '../state/GameStore.js';
 
 /**
@@ -58,7 +59,37 @@ export function renderMainMenu(
     onOpenHostDrawer?.();
   });
   root.querySelector('[data-setting="mute"]')?.addEventListener('change', (e) => {
+    audioEngine.unlock();
     gameStore.updateSettings({ muted: e.target.checked });
+  });
+  const bgmInput = root.querySelector('[data-setting="bgm-volume"]');
+  const bgmValueLabel = root.querySelector('[data-setting="bgm-volume-label"]');
+  bgmInput?.addEventListener('input', (e) => {
+    const val = Number(e.target.value) / 100;
+    if (bgmValueLabel) bgmValueLabel.textContent = `${e.target.value}%`;
+    audioEngine.unlock();
+    audioEngine.applySettings({ bgmVolume: val });
+  });
+  bgmInput?.addEventListener('change', (e) => {
+    gameStore.updateSettings({ bgmVolume: Number(e.target.value) / 100 });
+  });
+
+  const sfxInput = root.querySelector('[data-setting="sfx-volume"]');
+  const sfxValueLabel = root.querySelector('[data-setting="sfx-volume-label"]');
+  sfxInput?.addEventListener('input', (e) => {
+    const val = Number(e.target.value) / 100;
+    if (sfxValueLabel) sfxValueLabel.textContent = `${e.target.value}%`;
+    audioEngine.unlock();
+    audioEngine.applySettings({ sfxVolume: val });
+  });
+  sfxInput?.addEventListener('change', (e) => {
+    gameStore.updateSettings({ sfxVolume: Number(e.target.value) / 100 });
+  });
+
+  root.querySelector('[data-setting="test-sfx"]')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    audioEngine.unlock();
+    audioEngine.playSfx('correct');
   });
   root.querySelector('[data-setting="ask-reset"]')?.addEventListener('click', () => {
     setConfirmReset(true);
@@ -94,6 +125,9 @@ function renderHowToPlayModal() {
 }
 
 function renderSettingsModal(state, confirmReset) {
+  const bgmPct = Math.round((state.settings?.bgmVolume ?? 0.4) * 100);
+  const sfxPct = Math.round((state.settings?.sfxVolume ?? 0.7) * 100);
+
   return `
     <div class="modal-backdrop">
       <div class="rpg-panel modal-card">
@@ -106,7 +140,16 @@ function renderSettingsModal(state, confirmReset) {
             <input type="checkbox" data-setting="mute" ${state.settings.muted ? 'checked' : ''} />
             Tắt toàn bộ âm thanh (Mute)
           </label>
+          <div class="settings-slider-row">
+            <span>Nhạc nền (BGM): <strong data-setting="bgm-volume-label">${bgmPct}%</strong></span>
+            <input type="range" min="0" max="100" step="5" value="${bgmPct}" data-setting="bgm-volume" />
+          </div>
+          <div class="settings-slider-row">
+            <span>Hiệu ứng (SFX): <strong data-setting="sfx-volume-label">${sfxPct}%</strong></span>
+            <input type="range" min="0" max="100" step="5" value="${sfxPct}" data-setting="sfx-volume" />
+          </div>
           <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+            <button class="rpg-btn secondary" data-setting="test-sfx">🔊 Thử âm thanh</button>
             <button class="rpg-btn secondary" data-setting="open-drawer">Bật Host Drawer (Phím H)</button>
             ${
               confirmReset

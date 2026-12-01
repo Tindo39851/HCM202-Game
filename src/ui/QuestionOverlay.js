@@ -1,3 +1,4 @@
+import { getAssetUrlIfReady } from '../config/assetManifest.js';
 import {
   ITEM_DEFINITIONS,
   ITEM_KEYS,
@@ -14,6 +15,29 @@ import {
   getTiebreakerQuestions
 } from '../systems/QuestionManager.js';
 import { escapeHtml } from '../utils/html.js';
+import { renderHeartsStrip, renderPixelIcon } from './hudIcons.js';
+
+const ITEM_ICON_ASSET_BY_KEY = {
+  scroll: 'icn-scroll',
+  shield: 'icn-shield',
+  crystal: 'icn-crystal',
+  coin: 'icn-coin'
+};
+
+function renderGuidePortrait(isBossPhase) {
+  if (isBossPhase) {
+    const bossUrl = getAssetUrlIfReady('chr-boss-barriers');
+    if (bossUrl) {
+      return `<img src="${bossUrl}" alt="Boss Rào Cản" />`;
+    }
+    return '👹';
+  }
+  const npcUrl = getAssetUrlIfReady('chr-npc-guide');
+  if (npcUrl) {
+    return `<img class="guide-npc-flip" src="${npcUrl}" alt="Học giả dẫn đường" />`;
+  }
+  return '🧙‍♂️';
+}
 
 /**
  * Render màn hình thử thách câu hỏi (16:9 RPG layout) cho cả 5 Phase.
@@ -64,14 +88,19 @@ export function renderQuestionView(root, state) {
                     <span class="team-hud-score">${team.score}</span>
                   </div>
                   <div class="team-hud-meta">
-                    <span class="team-hearts">${'❤️'.repeat(team.lives)}${'🖤'.repeat(Math.max(0, team.maxLives - team.lives))}</span>
+                    <span class="team-hearts">${renderHeartsStrip(team.lives, team.maxLives)}</span>
                     <div class="team-items-mini">
                       ${Object.values(ITEM_KEYS)
                         .map((itemKey) => {
                           const def = ITEM_DEFINITIONS[itemKey];
                           const isActive = activeItems.includes(itemKey);
                           const isUsed = !team.items[itemKey] && !isActive;
-                          return `<span class="item-mini-badge ${isActive ? 'active-now' : ''} ${isUsed ? 'used' : ''}" title="${escapeHtml(def.name)}">${def.iconText}</span>`;
+                          const iconHtml = renderPixelIcon(
+                            ITEM_ICON_ASSET_BY_KEY[itemKey],
+                            def.iconText,
+                            def.name
+                          );
+                          return `<span class="item-mini-badge ${isActive ? 'active-now' : ''} ${isUsed ? 'used' : ''}" title="${escapeHtml(def.name)}">${iconHtml}</span>`;
                         })
                         .join('')}
                     </div>
@@ -164,7 +193,7 @@ export function renderQuestionView(root, state) {
 
           <div class="rpg-panel guide-card">
             <div class="guide-avatar">
-              <div class="pixel-guide-portrait">${state.currentPhase === 5 ? '👹' : '🧙‍♂️'}</div>
+              <div class="pixel-guide-portrait ${state.currentPhase === 5 ? 'boss-portrait' : ''}">${renderGuidePortrait(state.currentPhase === 5)}</div>
               <div>
                 <strong style="color: var(--gold-bright);">${state.currentPhase === 5 ? 'Boss Rào Cản' : 'Học giả Dẫn đường'}</strong>
                 <div style="font-size: 11px; color: var(--muted-text);">${escapeHtml(phaseMeta.code)}</div>
