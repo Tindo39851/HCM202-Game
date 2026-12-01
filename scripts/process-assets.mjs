@@ -771,6 +771,24 @@ export function getAssetUrlIfReady(key) {
   return entries.filter((e) => e.ready).length;
 }
 
+async function inspectExistingProcessed(item, isSprite) {
+  const outPath = path.join(PUBLIC_ASSETS_DIR, item.out);
+  if (!(await fileExists(outPath))) return null;
+  const stat = await fs.stat(outPath);
+  const meta = await sharp(outPath).metadata();
+  return {
+    id: item.id,
+    category: item.category,
+    out: item.out,
+    width: meta.width,
+    height: meta.height,
+    bytes: stat.size,
+    hasAlpha: Boolean(meta.hasAlpha),
+    transparentPct: isSprite ? undefined : undefined,
+    semiTransparentPixels: 0
+  };
+}
+
 async function main() {
   await fs.mkdir(RAW_DIR, { recursive: true });
 
@@ -779,6 +797,9 @@ async function main() {
     const srcPath = await resolveRawPath(bg.raw);
     if (srcPath) {
       processedBackgrounds.push(await processBackground(bg, srcPath));
+    } else {
+      const existing = await inspectExistingProcessed(bg, false);
+      if (existing) processedBackgrounds.push(existing);
     }
   }
   const processedSprites = [];
@@ -786,6 +807,9 @@ async function main() {
     const srcPath = await resolveRawPath(sp.raw);
     if (srcPath) {
       processedSprites.push(await processSprite(sp, srcPath));
+    } else {
+      const existing = await inspectExistingProcessed(sp, true);
+      if (existing) processedSprites.push(existing);
     }
   }
 

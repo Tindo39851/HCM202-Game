@@ -44,14 +44,14 @@ export const ASSET_MANIFEST = [
     "key": "bg-phase4-city",
     "category": "backgrounds",
     "url": "/assets/backgrounds/bg-phase4-city.webp",
-    "ready": false
+    "ready": true
   },
   {
     "id": "BG-07",
     "key": "bg-phase5-boss",
     "category": "backgrounds",
     "url": "/assets/backgrounds/bg-phase5-boss.webp",
-    "ready": false
+    "ready": true
   },
   {
     "id": "CHR-01",
@@ -79,70 +79,70 @@ export const ASSET_MANIFEST = [
     "key": "icn-scroll",
     "category": "icons",
     "url": "/assets/icons/item-scroll.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "ICN-02",
     "key": "icn-shield",
     "category": "icons",
     "url": "/assets/icons/item-shield.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "ICN-03",
     "key": "icn-crystal",
     "category": "icons",
     "url": "/assets/icons/item-crystal.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "ICN-04",
     "key": "icn-coin",
     "category": "icons",
     "url": "/assets/icons/item-coin.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "ICN-05",
     "key": "icn-heart-full",
     "category": "icons",
     "url": "/assets/icons/heart-full.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "ICN-06",
     "key": "icn-heart-empty",
     "category": "icons",
     "url": "/assets/icons/heart-empty.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "ICN-07",
     "key": "icn-map-lock",
     "category": "icons",
     "url": "/assets/icons/map-lock.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "ICN-08",
     "key": "icn-trophy-gold",
     "category": "icons",
     "url": "/assets/icons/trophy-gold.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "ICN-09",
     "key": "icn-map-fragment",
     "category": "icons",
     "url": "/assets/icons/map-fragment.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "PRP-01",
     "key": "prp-village-gate",
     "category": "props",
     "url": "/assets/props/village-gate.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "PRP-02",
@@ -156,7 +156,7 @@ export const ASSET_MANIFEST = [
     "key": "prp-city-school",
     "category": "props",
     "url": "/assets/props/city-school.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "PRP-04",
@@ -170,7 +170,7 @@ export const ASSET_MANIFEST = [
     "key": "prp-city-housing",
     "category": "props",
     "url": "/assets/props/city-housing.png",
-    "ready": false
+    "ready": true
   },
   {
     "id": "PRP-06",
