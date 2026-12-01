@@ -1,7 +1,7 @@
 import { QUESTION_TYPES } from '../config/constants.js';
 
 /**
- * Dữ liệu 5 câu hỏi Phase 02 - The Journey (bám sát docs/06-QUESTIONS-BANK.md).
+ * Dữ liệu 5 câu hỏi Phase 02 - The Journey (từ PDF thuyết trình — Phần B, giáo trình trang 54–55).
  */
 export const phase2Questions = [
   {
@@ -15,20 +15,20 @@ export const phase2Questions = [
     timeLimit: 25,
     loseLifeOnWrong: false,
     isOpenEnded: false,
-    prompt: 'Cơ sở lý luận được trình bày cho tính tất yếu của quá độ lên chủ nghĩa xã hội là gì?',
+    prompt: 'Học thuyết về hình thái kinh tế - xã hội của C.Mác khẳng định sự phát triển của xã hội loài người là quá trình gì?',
     options: [
-      'Chủ nghĩa thực dụng phương Tây',
-      'Học thuyết hình thái kinh tế - xã hội của Marx',
-      'Thuyết chu kỳ kinh tế ngắn hạn',
-      'Học thuyết trọng thương cổ điển'
+      'Quá trình chủ quan.',
+      'Quá trình lịch sử - tự nhiên.',
+      'Quá trình ngẫu nhiên.',
+      'Quá trình tự phát.'
     ],
     correctAnswer: 1,
-    correctLabel: 'B. Học thuyết hình thái kinh tế - xã hội của Marx',
+    correctLabel: 'B. Quá trình lịch sử - tự nhiên.',
     explanation:
-      'Theo lý luận nền tảng được trình bày trong bài, học thuyết hình thái kinh tế - xã hội của Marx chỉ ra sự phát triển tất yếu của lịch sử nhân loại hướng tới chủ nghĩa xã hội.',
+      'Giáo trình HCM202, trang 54: Học thuyết hình thái kinh tế - xã hội của C.Mác khẳng định sự phát triển của xã hội loài người là một quá trình lịch sử - tự nhiên.',
     knowledgeScroll: {
-      eliminateOptionIndex: 3,
-      clue: 'Đây là học thuyết nền tảng của chủ nghĩa Mác về quy luật vận động của các hình thái xã hội.'
+      eliminateOptionIndex: 2,
+      clue: 'Sự vận động của xã hội loài người tuân theo quy luật khách quan mang tính lịch sử - tự nhiên.'
     }
   },
   {
@@ -36,81 +36,80 @@ export const phase2Questions = [
     phase: 2,
     orderInPhase: 2,
     type: QUESTION_TYPES.MULTIPLE_CHOICE,
-    typeLabel: 'Multiple Choice',
+    typeLabel: 'Multiple Choice (Trọng tâm)',
     difficulty: 'normal',
     basePoints: 100,
     timeLimit: 20,
     loseLifeOnWrong: false,
     isOpenEnded: false,
-    prompt: 'Quá độ lên chủ nghĩa xã hội ở Việt Nam phù hợp với xu thế nào?',
+    prompt: 'Ngay từ năm 1953, Hồ Chí Minh đã nhận thấy các dân tộc phát triển theo con đường như thế nào?',
     options: [
-      'Xu thế khép kín tự cung tự cấp cục bộ',
-      'Xu thế quay về chế độ phong kiến truyền thống',
-      'Xu thế phát triển của thời đại',
-      'Xu thế cạnh tranh quân sự đối đầu'
+      'Tùy hoàn cảnh, mà các dân tộc phát triển theo con đường khác nhau.',
+      'Các dân tộc phát triển theo một con đường giống nhau.',
+      'Tất cả các dân tộc đều đi thẳng đến chủ nghĩa xã hội.',
+      'Tất cả các dân tộc đều phải kinh qua chế độ dân chủ mới.'
     ],
-    correctAnswer: 2,
-    correctLabel: 'C. Xu thế phát triển của thời đại',
+    correctAnswer: 0,
+    correctLabel: 'A. Tùy hoàn cảnh, mà các dân tộc phát triển theo con đường khác nhau.',
     explanation:
-      'Con đường đi lên chủ nghĩa xã hội vừa bắt nguồn từ điều kiện lịch sử dân tộc vừa phù hợp với xu thế phát triển chung của thời đại.',
+      'Giáo trình HCM202, trang 54: Ngay từ năm 1953, Hồ Chí Minh chỉ rõ tùy điều kiện lịch sử - cụ thể mà các dân tộc tiến lên CNXH theo những con đường khác nhau.',
     knowledgeScroll: {
       eliminateOptionIndex: 1,
-      clue: 'Nhìn ở tầm vóc lịch sử thế giới: quá độ lên CNXH thuận theo dòng chảy chung của…'
+      clue: 'Không có một khuôn mẫu duy nhất áp đặt cho mọi dân tộc; con đường đi phụ thuộc vào hoàn cảnh cụ thể.'
     }
   },
   {
     id: 'Q8',
     phase: 2,
     orderInPhase: 3,
-    type: QUESTION_TYPES.TRUE_FALSE,
-    typeLabel: 'True / False',
+    type: QUESTION_TYPES.MULTIPLE_CHOICE,
+    typeLabel: 'Multiple Choice',
     difficulty: 'normal',
     basePoints: 100,
-    timeLimit: 15,
+    timeLimit: 20,
     loseLifeOnWrong: false,
     isOpenEnded: false,
-    prompt: 'Nguyện vọng của nhân dân là một cơ sở thực tiễn cho tính tất yếu quá độ lên CNXH được nêu trong bài.',
-    options: ['Đúng', 'Sai'],
-    correctAnswer: 0,
-    correctLabel: 'Đúng',
+    prompt: 'Theo Hồ Chí Minh, những nước nào phải kinh qua chế độ dân chủ mới, rồi tiến lên chủ nghĩa xã hội?',
+    options: [
+      'Liên Xô.',
+      'Liên Xô và Trung Quốc.',
+      'Các nước Đông Âu, Trung Quốc, Việt Nam ta.',
+      'Liên Xô và các nước Đông Âu.'
+    ],
+    correctAnswer: 2,
+    correctLabel: 'C. Các nước Đông Âu, Trung Quốc, Việt Nam ta.',
     explanation:
-      'Nhân dân mong muốn một xã hội độc lập, tự do, ấm no, công bằng; đó chính là một trong các cơ sở thực tiễn quan trọng của con đường đi lên CNXH.',
+      'Giáo trình HCM202, trang 54: Các nước Đông Âu, Trung Quốc và Việt Nam ta phải kinh qua chế độ dân chủ mới, rồi tiến lên chủ nghĩa xã hội.',
     knowledgeScroll: {
-      eliminateOptionIndex: null,
-      clue: 'Mục tiêu tối thượng của cách mạng là đáp ứng khát vọng chính đáng của nhân dân.'
+      eliminateOptionIndex: 0,
+      clue: 'Phương án đúng có nhắc trực tiếp tới Việt Nam ta cùng Đông Âu và Trung Quốc.'
     }
   },
   {
     id: 'Q9',
     phase: 2,
     orderInPhase: 4,
-    type: QUESTION_TYPES.MATCHING,
-    typeLabel: 'Matching — Ghép 4 mảnh bản đồ',
-    difficulty: 'matching',
+    type: QUESTION_TYPES.MULTIPLE_CHOICE,
+    typeLabel: 'Multiple Choice — Mảnh bản đồ thứ 4',
+    difficulty: 'normal',
     basePoints: 200,
-    timeLimit: 40,
+    timeLimit: 25,
     loseLifeOnWrong: false,
     isOpenEnded: false,
-    prompt: 'Ghép 4 yếu tố tạo nên tính tất yếu của quá độ lên CNXH với nội dung tương ứng (thu thập 4 mảnh bản đồ).',
-    matchingPairs: [
-      { left: '1. Quy luật lịch sử', rightKey: 'c', rightText: 'Sự vận động khách quan của các hình thái kinh tế - xã hội' },
-      { left: '2. Xu thế thời đại', rightKey: 'd', rightText: 'Phù hợp với trào lưu tiến bộ và phát triển chung của thế giới' },
-      { left: '3. Nguyện vọng nhân dân', rightKey: 'a', rightText: 'Đáp ứng khát vọng độc lập, ấm no, tự do của đông đảo người dân' },
-      { left: '4. Bảo vệ thành quả cách mạng', rightKey: 'b', rightText: 'Giữ vững nền độc lập và những thắng lợi cách mạng đã giành được' }
+    prompt: 'Theo Hồ Chí Minh, tiến lên chủ nghĩa xã hội là một quá trình tất yếu, tuân theo những quy luật khách quan, trước hết là những quy luật nào?',
+    options: [
+      'Những quy luật trong các quan hệ xã hội.',
+      'Những quy luật trong sản xuất vật chất.',
+      'Những quy luật trong phát triển văn hóa.',
+      'Những quy luật trong phát triển đạo đức.'
     ],
-    shuffledRight: [
-      { key: 'a', text: 'Đáp ứng khát vọng độc lập, ấm no, tự do của đông đảo người dân' },
-      { key: 'b', text: 'Giữ vững nền độc lập và những thắng lợi cách mạng đã giành được' },
-      { key: 'c', text: 'Sự vận động khách quan của các hình thái kinh tế - xã hội' },
-      { key: 'd', text: 'Phù hợp với trào lưu tiến bộ và phát triển chung của thế giới' }
-    ],
-    correctAnswer: '1-c, 2-d, 3-a, 4-b',
-    correctLabel: '1–c | 2–d | 3–a | 4–b',
+    correctAnswer: 1,
+    correctLabel: 'B. Những quy luật trong sản xuất vật chất.',
     explanation:
-      'Bốn mảnh ghép này hợp thành bức tranh đầy đủ về cả cơ sở lý luận lẫn cơ sở thực tiễn giải thích vì sao Việt Nam tất yếu quá độ lên CNXH.',
+      'Giáo trình HCM202, trang 55: Tiến lên CNXH tuân theo những quy luật khách quan, trước hết là những quy luật trong sản xuất vật chất.',
     knowledgeScroll: {
-      eliminateOptionIndex: null,
-      clue: 'Cặp chắc chắn: 1. Quy luật lịch sử → c. Sự vận động khách quan của các hình thái kinh tế - xã hội.'
+      eliminateOptionIndex: 3,
+      clue: 'Nền tảng kinh tế và phương thức sản xuất vật chất giữ vai trò quyết định trước hết.'
     }
   },
   {
@@ -121,23 +120,23 @@ export const phase2Questions = [
     typeLabel: 'Boss Question — Mở cửa bản đồ',
     difficulty: 'boss',
     basePoints: 250,
-    timeLimit: 30,
+    timeLimit: 25,
     loseLifeOnWrong: true,
     isOpenEnded: false,
-    prompt: 'Vì sao cần bảo vệ thành quả cách mạng trong quá trình xây dựng chủ nghĩa xã hội?',
+    prompt: 'Điền vào chỗ trống: “Chỉ có chủ nghĩa xã hội mới là nguồn gốc của __________, xóa bỏ những bức tường dài ngăn cản con người yêu đoàn kết, yêu thương nhau.”',
     options: [
-      'Để giữ vững thành quả cách mạng và nền độc lập đã giành được',
-      'Để hạn chế mọi hoạt động giao lưu văn hóa với bên ngoài',
-      'Để duy trì mô hình kinh tế bao cấp vĩnh viễn',
-      'Vì chỉ cần bảo vệ quốc phòng mà không cần phát triển kinh tế'
+      'Tự do, bình đẳng, bác ái.',
+      'Quyền lợi, quyền lực, quyền hạn.',
+      'Nhân lực, tài lực, trí lực.',
+      'Kinh tế, chính trị, văn hóa.'
     ],
     correctAnswer: 0,
-    correctLabel: 'A. Để giữ vững thành quả cách mạng và nền độc lập đã giành được',
+    correctLabel: 'A. Tự do, bình đẳng, bác ái.',
     explanation:
-      'Giữ vững thành quả cách mạng và nền độc lập dân tộc là điều kiện tiên quyết để tiếp tục xây dựng đất nước giàu mạnh theo định hướng XHCN.',
+      'Giáo trình HCM202, trang 55: “Chỉ có chủ nghĩa xã hội mới là nguồn gốc của tự do, bình đẳng, bác ái, xóa bỏ những bức tường dài ngăn cản con người yêu đoàn kết, yêu thương nhau.”',
     knowledgeScroll: {
-      eliminateOptionIndex: 3,
-      clue: 'Nếu không bảo vệ thành quả cách mạng, nền độc lập vừa giành được sẽ bị đe dọa.'
+      eliminateOptionIndex: 2,
+      clue: 'Ba giá trị nhân văn cốt lõi gắn với đoàn kết và yêu thương con người.'
     }
   }
 ];

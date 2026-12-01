@@ -1,7 +1,7 @@
 import { QUESTION_TYPES, TIEBREAKER_POINTS } from '../config/constants.js';
 
 /**
- * Ngân hàng câu hỏi phụ Tie-breaker (bám sát docs/06-QUESTIONS-BANK.md).
+ * Ngân hàng câu hỏi phụ Tie-breaker (từ PDF thuyết trình — giáo trình trang 54, 55, 57).
  * Không trừ mạng, không dùng vật phẩm, +100đ quyết định cho đội trả lời đúng.
  */
 export const tiebreakerQuestions = [
@@ -13,16 +13,16 @@ export const tiebreakerQuestions = [
     basePoints: TIEBREAKER_POINTS,
     timeLimit: 20,
     loseLifeOnWrong: false,
-    prompt: 'Trong 4 cụm yếu tố sau, cụm nào nêu đúng đủ 4 lĩnh vực đặc trưng của CNXH ở Phase 03?',
+    prompt: 'Theo Hồ Chí Minh, chủ nghĩa xã hội là xã hội ở giai đoạn nào của chủ nghĩa cộng sản?',
     options: [
-      'Chính trị – Kinh tế – Văn hóa, xã hội – Chủ thể xây dựng',
-      'Quốc phòng – Ngoại giao – Thương mại – Du lịch',
-      'Nông nghiệp – Công nghiệp – Tài chính – Công nghệ',
-      'Cá nhân – Gia đình – Doanh nghiệp – Thị trường'
+      'Giai đoạn cuối.',
+      'Giai đoạn cao.',
+      'Giai đoạn đầu.',
+      'Giai đoạn trung gian.'
     ],
-    correctAnswer: 0,
-    correctLabel: 'A. Chính trị – Kinh tế – Văn hóa, xã hội – Chủ thể xây dựng',
-    explanation: 'Bốn trụ cột đặc trưng của CNXH gồm: Chính trị, Kinh tế, Văn hóa – xã hội và Chủ thể xây dựng.'
+    correctAnswer: 2,
+    correctLabel: 'C. Giai đoạn đầu.',
+    explanation: 'Giáo trình HCM202, trang 54: Chủ nghĩa xã hội là giai đoạn đầu của chủ nghĩa cộng sản.'
   },
   {
     id: 'TB-2',
@@ -32,29 +32,35 @@ export const tiebreakerQuestions = [
     basePoints: TIEBREAKER_POINTS,
     timeLimit: 20,
     loseLifeOnWrong: false,
-    prompt: 'Yếu tố nào KHÔNG phải là một trong bốn rào cản của Boss ở Phase 05?',
+    prompt: 'Điền vào chỗ trống: “Nhà nước là __________.”',
     options: [
-      'Quan liêu',
-      'Lãng phí',
-      'Tinh thần trách nhiệm cộng đồng',
-      'Chủ nghĩa cá nhân'
+      'Của dân, do dân và vì Đảng.',
+      'Của Đảng, do dân và vì dân.',
+      'Của dân, do Đảng và vì dân.',
+      'Của dân, do dân và vì dân.'
     ],
-    correctAnswer: 2,
-    correctLabel: 'C. Tinh thần trách nhiệm cộng đồng',
-    explanation: 'Bốn rào cản của Boss Phase 05 là: Quan liêu, Tham nhũng, Lãng phí và Chủ nghĩa cá nhân.'
+    correctAnswer: 3,
+    correctLabel: 'D. Của dân, do dân và vì dân.',
+    explanation: 'Giáo trình HCM202, trang 55: Nhà nước xã hội chủ nghĩa là Nhà nước của dân, do dân và vì dân.'
   },
   {
     id: 'TB-3',
     order: 3,
-    type: QUESTION_TYPES.BOSS_OPEN,
-    typeLabel: 'Tie-Breaker 3/3 — Tình huống nhanh',
+    type: QUESTION_TYPES.MULTIPLE_CHOICE,
+    typeLabel: 'Tie-Breaker 3/3 — Multiple Choice',
     basePoints: TIEBREAKER_POINTS,
-    timeLimit: 15,
+    timeLimit: 20,
     loseLifeOnWrong: false,
-    prompt: 'Nếu dùng một câu ngắn để tóm tắt mục tiêu cao nhất của CNXH theo tư tưởng Hồ Chí Minh, đó là gì?',
-    options: [],
-    correctAnswer: null,
-    correctLabel: 'Không ngừng nâng cao đời sống vật chất và tinh thần của nhân dân (ai cũng có cơm ăn, áo mặc, ai cũng được học hành; dân giàu, nước mạnh).',
-    explanation: 'Mục tiêu cao nhất của CNXH theo tư tưởng Hồ Chí Minh luôn hướng tới con người và hạnh phúc nhân dân.'
+    prompt: 'Nguyên tắc “không làm thì không hưởng” không áp dụng đối với những đối tượng nào?',
+    options: [
+      'Những người chưa có khả năng lao động hoặc không còn khả năng lao động.',
+      'Những người có khả năng lao động nhưng không lao động.',
+      'Những người làm ít.',
+      'Những người làm nhiều.'
+    ],
+    correctAnswer: 0,
+    correctLabel: 'A. Những người chưa có khả năng lao động hoặc không còn khả năng lao động.',
+    explanation:
+      'Giáo trình HCM202, trang 57: Nguyên tắc “không làm thì không hưởng” không áp dụng đối với trẻ em, người già yếu, người chưa hoặc không còn khả năng lao động.'
   }
 ];

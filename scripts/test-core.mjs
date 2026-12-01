@@ -2,13 +2,18 @@ import assert from 'node:assert/strict';
 import {
   GAME_STATUS,
   ITEM_KEYS,
+  PHASE2_FRAGMENTS,
   TIEBREAKER_POINTS,
   sanitizeTeamColor
 } from '../src/config/constants.js';
 import { ENV } from '../src/config/env.js';
 import { phase1Questions } from '../src/data/phase1.js';
 import { GameStore, gameStore as singletonGameStore, shouldAcceptSnapshot } from '../src/state/GameStore.js';
-import { evaluatePhaseCompletion } from '../src/systems/PhaseManager.js';
+import {
+  applyQuestionOutcomeToPhaseProgress,
+  createInitialPhaseProgress,
+  evaluatePhaseCompletion
+} from '../src/systems/PhaseManager.js';
 import {
   getAllQuestions,
   getQuestionsByPhase,
@@ -115,6 +120,73 @@ assert.equal(allQuestions[22].basePoints, 150);
 assert.equal(allQuestions[18].id, 'Q19');
 assert.equal(allQuestions[18].correctOrder.length, 6);
 assert.equal(getTiebreakerQuestions().length, 3);
+
+// Kiểm tra mọi câu trắc nghiệm đều có correctAnswer hợp lệ, correctLabel khớp đáp án và Knowledge Scroll không loại nhầm đáp án đúng
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+for (const q of [...allQuestions, ...getTiebreakerQuestions()]) {
+  if (q.type === 'multiple_choice') {
+    assert.ok(Array.isArray(q.options) && q.options.length === 4, `${q.id} phải có đủ 4 phương án`);
+    assert.ok(
+      Number.isInteger(q.correctAnswer) && q.correctAnswer >= 0 && q.correctAnswer < q.options.length,
+      `${q.id} có correctAnswer không hợp lệ`
+    );
+    if (q.scoringMode !== 'rubric') {
+      const expectedPrefix = `${OPTION_LETTERS[q.correctAnswer]}. `;
+      assert.equal(
+        q.correctLabel,
+        expectedPrefix + q.options[q.correctAnswer],
+        `${q.id} có correctLabel không khớp với options[${q.correctAnswer}]`
+      );
+    }
+    if (q.knowledgeScroll && q.knowledgeScroll.eliminateOptionIndex !== null && q.knowledgeScroll.eliminateOptionIndex !== undefined) {
+      assert.notEqual(
+        q.knowledgeScroll.eliminateOptionIndex,
+        q.correctAnswer,
+        `${q.id} Knowledge Scroll không được loại chính đáp án đúng`
+      );
+    }
+  }
+}
+
+// Kiểm tra FIX-01 (PHASE2_FRAGMENTS) & FIX-02 (ánh xạ phòng Phase 3)
+assert.equal(PHASE2_FRAGMENTS.length, 4);
+assert.deepEqual(
+  PHASE2_FRAGMENTS.map((f) => [f.id, f.questionId]),
+  [
+    ['f1', 'Q6'],
+    ['f2', 'Q7'],
+    ['f3', 'Q8'],
+    ['f4', 'Q9']
+  ]
+);
+assert.equal(
+  PHASE2_FRAGMENTS.some((f) => f.label.includes('Khớp 4 mảnh bản đồ')),
+  false,
+  'PHASE2_FRAGMENTS không còn dùng label cũ Khớp 4 mảnh bản đồ'
+);
+
+let p3Prog = createInitialPhaseProgress();
+p3Prog = applyQuestionOutcomeToPhaseProgress(p3Prog, allQuestions[13], { anyCorrect: true }); // Q14 đúng -> chỉ sáng rooms[2]
+assert.deepEqual(p3Prog[3].litRooms, [false, false, true, false]);
+assert.equal(p3Prog[3].bossPassed, false);
+assert.equal(evaluatePhaseCompletion(3, p3Prog).canUnlockNext, false);
+
+let p3PreserveProg = createInitialPhaseProgress();
+p3PreserveProg = applyQuestionOutcomeToPhaseProgress(p3PreserveProg, allQuestions[10], { anyCorrect: true }); // Q11 -> rooms[0]
+p3PreserveProg = applyQuestionOutcomeToPhaseProgress(p3PreserveProg, allQuestions[11], { anyCorrect: true }); // Q12 -> rooms[1]
+p3PreserveProg = applyQuestionOutcomeToPhaseProgress(p3PreserveProg, allQuestions[12], { anyCorrect: true }); // Q13 -> rooms[2]
+p3PreserveProg = applyQuestionOutcomeToPhaseProgress(p3PreserveProg, allQuestions[13], { anyCorrect: false }); // Q14 sai -> giữ nguyên rooms[2], chưa sáng rooms[3]
+assert.deepEqual(p3PreserveProg[3].litRooms, [true, true, true, false]);
+
+p3PreserveProg = applyQuestionOutcomeToPhaseProgress(p3PreserveProg, allQuestions[14], { anyCorrect: false }); // Q15 sai -> chưa mở Phase 4
+assert.deepEqual(p3PreserveProg[3].litRooms, [true, true, true, false]);
+assert.equal(p3PreserveProg[3].bossPassed, false);
+assert.equal(evaluatePhaseCompletion(3, p3PreserveProg).canUnlockNext, false);
+
+p3PreserveProg = applyQuestionOutcomeToPhaseProgress(p3PreserveProg, allQuestions[14], { anyCorrect: true }); // Q15 đúng -> sáng rooms[3] + mở Phase 4
+assert.deepEqual(p3PreserveProg[3].litRooms, [true, true, true, true]);
+assert.equal(p3PreserveProg[3].bossPassed, true);
+assert.equal(evaluatePhaseCompletion(3, p3PreserveProg).canUnlockNext, true);
 
 // 3. TeamManager: tạo 3-5 đội, rename giữ nguyên điểm/mạng/vật phẩm
 assert.throws(() => createTeams([{ name: 'A' }, { name: 'B' }]));
@@ -235,7 +307,7 @@ hostStore.startPhase(1);
 hostStore.startTimer();
 hostStore.useItem('team-1', ITEM_KEYS.SCROLL);
 hostStore.useItem('team-1', ITEM_KEYS.SCROLL);
-hostStore.setTeamInput('team-1', { choice: 0, isFast5s: true });
+hostStore.setTeamInput('team-1', { choice: allQuestions[0].correctAnswer, isFast5s: true });
 hostStore.lockAndGrade();
 assert.equal(hostStore.getState().teams[0].score, 100);
 
@@ -268,14 +340,16 @@ assert.equal(hostTimeUpEvents, 1);
 assert.equal(gameTimeUpEvents, 1);
 
 // Q5 sai hết -> không mở cổng & Phase 2 vẫn khóa; Q5 đúng -> mở cổng & mở khóa Phase 2
+const q5Correct = allQuestions[4].correctAnswer;
+const q5Wrong = (q5Correct + 1) % 4;
 hostStore.loadQuestion(4);
-hostStore.setTeamInput('team-1', { choice: 'wrong' });
+hostStore.setTeamInput('team-1', { choice: q5Wrong });
 hostStore.lockAndGrade();
 assert.equal(hostStore.getState().phaseProgress[1].gateOpened, false);
 assert.equal(hostStore.getState().unlockedPhase, 1);
 
 hostStore.loadQuestion(4);
-hostStore.setTeamInput('team-1', { choice: 'correct' });
+hostStore.setTeamInput('team-1', { choice: q5Correct });
 hostStore.lockAndGrade();
 assert.equal(hostStore.getState().phaseProgress[1].gateOpened, true);
 assert.equal(hostStore.getState().unlockedPhase, 2);
@@ -283,7 +357,7 @@ assert.equal(hostStore.getState().unlockedPhase, 2);
 // Chống cộng điểm 2 lần khi load lại Q1 đã cộng điểm cho team-1
 const scoreBeforeReplayQ1 = hostStore.getState().teams[0].score;
 hostStore.loadQuestion(0);
-hostStore.setTeamInput('team-1', { choice: 0 });
+hostStore.setTeamInput('team-1', { choice: allQuestions[0].correctAnswer });
 hostStore.lockAndGrade();
 assert.equal(hostStore.getState().teams[0].score, scoreBeforeReplayQ1);
 assert.equal(hostStore.getState().round.lastOutcomes['team-1'].alreadyAwarded, true);
@@ -291,10 +365,10 @@ assert.equal(hostStore.getState().round.lastOutcomes['team-1'].alreadyAwarded, t
 // 5b. Phase 2: thiếu mảnh bản đồ -> chưa mở khóa Phase 3; Host Override -> mở khóa & ghi nhận state
 hostStore.startPhase(2);
 hostStore.loadQuestion(5); // Q6
-hostStore.setTeamInput('team-1', { choice: 1 }); // đúng -> f1
+hostStore.setTeamInput('team-1', { choice: allQuestions[5].correctAnswer }); // đúng -> f1
 hostStore.lockAndGrade();
 hostStore.loadQuestion(9); // Q10
-hostStore.setTeamInput('team-1', { choice: 0 }); // đúng Q10 nhưng mới 1/4 mảnh
+hostStore.setTeamInput('team-1', { choice: allQuestions[9].correctAnswer }); // đúng Q10 nhưng mới 1/4 mảnh
 hostStore.lockAndGrade();
 hostStore.nextQuestion(); // sang PHASE_COMPLETE của Phase 2
 assert.equal(hostStore.getState().status, GAME_STATUS.PHASE_COMPLETE);
@@ -316,17 +390,29 @@ assert.equal(hostStore.getState().status, GAME_STATUS.QUESTION);
 
 // 5c. Phase 3 (4 phòng) & Phase 4 (Q19 Arrange Order + 4 công trình)
 hostStore.loadQuestion(10); // Q11 -> phòng 0
-hostStore.setTeamInput('team-1', { choice: 1 });
+hostStore.setTeamInput('team-1', { choice: allQuestions[10].correctAnswer });
 hostStore.lockAndGrade();
 hostStore.loadQuestion(11); // Q12 -> phòng 1
-hostStore.setTeamInput('team-1', { choice: 1 });
+hostStore.setTeamInput('team-1', { choice: allQuestions[11].correctAnswer });
 hostStore.lockAndGrade();
 hostStore.loadQuestion(12); // Q13 -> phòng 2
-hostStore.setTeamInput('team-1', { choice: 0 });
+hostStore.setTeamInput('team-1', { choice: allQuestions[12].correctAnswer });
 hostStore.lockAndGrade();
-hostStore.loadQuestion(14); // Q15 -> phòng 3 + bossPassed
-hostStore.setTeamInput('team-1', { choice: 0 });
+hostStore.loadQuestion(13); // Q14 đúng -> giữ phòng 2 sáng, phòng 3 chưa sáng
+hostStore.setTeamInput('team-1', { choice: allQuestions[13].correctAnswer });
 hostStore.lockAndGrade();
+assert.deepEqual(hostStore.getState().phaseProgress[3].litRooms, [true, true, true, false]);
+assert.equal(hostStore.getState().unlockedPhase, 3);
+
+hostStore.loadQuestion(14); // Q15 sai -> chưa mở Phase 4
+hostStore.setTeamInput('team-1', { choice: (allQuestions[14].correctAnswer + 1) % 4 });
+hostStore.lockAndGrade();
+assert.equal(hostStore.getState().unlockedPhase, 3);
+
+hostStore.loadQuestion(14); // Q15 đúng -> phòng 3 + bossPassed + mở Phase 4
+hostStore.setTeamInput('team-1', { choice: allQuestions[14].correctAnswer });
+hostStore.lockAndGrade();
+assert.deepEqual(hostStore.getState().phaseProgress[3].litRooms, [true, true, true, true]);
 assert.equal(hostStore.getState().unlockedPhase, 4);
 
 hostStore.startPhase(4);
@@ -387,20 +473,21 @@ tbHost.startTiebreaker();
 assert.equal(tbHost.getState().status, GAME_STATUS.TIE_BREAKER);
 assert.deepEqual(tbHost.getState().tiebreaker.tiedTeamIds, ['team-1', 'team-2']);
 // Cả 2 cùng trả lời đúng TB-1, TB-2, TB-3 -> đồng hạng nhất
-tbHost.setTiebreakerInput('team-1', 0);
-tbHost.setTiebreakerInput('team-2', 0);
+const tbList = getTiebreakerQuestions();
+tbHost.setTiebreakerInput('team-1', tbList[0].correctAnswer);
+tbHost.setTiebreakerInput('team-2', tbList[0].correctAnswer);
 tbHost.lockAndGradeTiebreaker();
 assert.equal(tbHost.getState().teams[0].score, 500 + TIEBREAKER_POINTS);
 assert.equal(tbHost.getState().teams[1].score, 500 + TIEBREAKER_POINTS);
 assert.equal(tbHost.getState().teams[0].lives, 3); // không trừ mạng
 
 tbHost.nextTiebreakerStep(); // sang TB-2
-tbHost.setTiebreakerInput('team-1', 2);
-tbHost.setTiebreakerInput('team-2', 2);
+tbHost.setTiebreakerInput('team-1', tbList[1].correctAnswer);
+tbHost.setTiebreakerInput('team-2', tbList[1].correctAnswer);
 tbHost.lockAndGradeTiebreaker();
 tbHost.nextTiebreakerStep(); // sang TB-3
-tbHost.setTiebreakerInput('team-1', 'correct');
-tbHost.setTiebreakerInput('team-2', 'correct');
+tbHost.setTiebreakerInput('team-1', tbList[2].correctAnswer);
+tbHost.setTiebreakerInput('team-2', tbList[2].correctAnswer);
 tbHost.lockAndGradeTiebreaker();
 tbHost.nextTiebreakerStep(); // hết TB-3 vẫn hòa -> RESULT với resolvedCoChampion: true
 assert.equal(tbHost.getState().status, GAME_STATUS.RESULT);

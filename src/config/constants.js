@@ -97,10 +97,10 @@ export const RUBRIC_LEVELS = [
 ];
 
 export const PHASE2_FRAGMENTS = [
-  { id: 'f1', questionId: 'Q6', label: 'Quy luật lịch sử' },
-  { id: 'f2', questionId: 'Q7', label: 'Xu thế thời đại' },
-  { id: 'f3', questionId: 'Q8', label: 'Nguyện vọng nhân dân' },
-  { id: 'f4', questionId: 'Q9', label: 'Khớp 4 mảnh bản đồ' }
+  { id: 'f1', questionId: 'Q6', label: 'Quá trình lịch sử - tự nhiên' },
+  { id: 'f2', questionId: 'Q7', label: 'Con đường tùy hoàn cảnh' },
+  { id: 'f3', questionId: 'Q8', label: 'Kinh qua chế độ dân chủ mới' },
+  { id: 'f4', questionId: 'Q9', label: 'Quy luật sản xuất vật chất' }
 ];
 
 export const PHASE3_ROOMS = [

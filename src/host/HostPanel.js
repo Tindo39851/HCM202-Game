@@ -601,8 +601,10 @@ export class HostPanel {
     }
 
     if (question.type === QUESTION_TYPES.FILL_BLANK && !state.round.showFillBlankChoices) {
+      const fillAnswer = question.options?.[question.correctAnswer];
+      const correctBtnLabel = fillAnswer ? `Đúng ("${escapeHtml(fillAnswer)}")` : 'Đúng';
       return `
-        <button class="host-btn ${input.choice === 'correct' ? 'selected' : ''}" data-action="pick-choice" data-team-id="${teamId}" data-choice="correct" data-focus-id="pick-${teamId}-correct" ${locked ? 'disabled' : ''}>Đúng ("Học hành")</button>
+        <button class="host-btn ${input.choice === 'correct' ? 'selected' : ''}" data-action="pick-choice" data-team-id="${teamId}" data-choice="correct" data-focus-id="pick-${teamId}-correct" ${locked ? 'disabled' : ''}>${correctBtnLabel}</button>
         <button class="host-btn ${input.choice === 'wrong' ? 'selected' : ''}" data-action="pick-choice" data-team-id="${teamId}" data-choice="wrong" data-focus-id="pick-${teamId}-wrong" ${locked ? 'disabled' : ''}>Sai</button>
       `;
     }

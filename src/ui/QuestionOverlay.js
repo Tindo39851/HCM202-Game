@@ -455,7 +455,7 @@ function renderAnswerArea(question, state) {
   }
 
   if (question.type === QUESTION_TYPES.FILL_BLANK && !state.round.showFillBlankChoices) {
-    const answerText = question.options?.[question.correctAnswer] || 'Học hành';
+    const answerText = question.options?.[question.correctAnswer] || question.correctLabel || 'Đã mở khóa đáp án';
     return `
       <div class="rpg-panel fill-blank-card">
         <div class="fill-blank-label">THỬ THÁCH ĐIỀN KHUYẾT (VIẾT BẢNG NHỎ)</div>

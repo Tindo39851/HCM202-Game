@@ -138,8 +138,8 @@ export function applyQuestionOutcomeToPhaseProgress(phaseProgress, question, { a
     if (anyCorrect) {
       if (question.id === 'Q11') rooms[0] = true;
       if (question.id === 'Q12') rooms[1] = true;
-      if (question.id === 'Q13') rooms[2] = true;
-      if (question.id === 'Q14' || question.id === 'Q15') rooms[3] = true;
+      if (question.id === 'Q13' || question.id === 'Q14') rooms[2] = true;
+      if (question.id === 'Q15') rooms[3] = true;
     }
     current.litRooms = rooms;
     if (question.id === 'Q15' && anyCorrect) {

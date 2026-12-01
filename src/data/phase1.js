@@ -1,7 +1,7 @@
 import { QUESTION_TYPES } from '../config/constants.js';
 
 /**
- * Dữ liệu 5 câu hỏi Phase 01 - The Origin (bám sát docs/06-QUESTIONS-BANK.md).
+ * Dữ liệu 5 câu hỏi Phase 01 - The Origin (từ PDF thuyết trình — Phần A, giáo trình trang 53).
  */
 export const phase1Questions = [
   {
@@ -15,42 +15,48 @@ export const phase1Questions = [
     timeLimit: 25,
     loseLifeOnWrong: false,
     isOpenEnded: false,
-    prompt: 'Theo tư tưởng Hồ Chí Minh, mục tiêu cao nhất của chủ nghĩa xã hội là gì?',
+    prompt: 'Trong các tác phẩm của mình, Hồ Chí Minh tiếp cận khái niệm “chủ nghĩa xã hội” như thế nào?',
     options: [
-      'Nâng cao đời sống vật chất và tinh thần của nhân dân',
-      'Tập trung mở rộng quy mô sản xuất công nghiệp nặng bằng mọi giá',
-      'Chỉ ưu tiên phát triển thương mại đối ngoại với các nước lớn',
-      'Xây dựng bộ máy hành chính tập trung thật cồng kềnh'
+      'Đưa ra một định nghĩa cố định về chủ nghĩa xã hội.',
+      'Tiếp cận ở nhiều góc độ khác nhau bằng cách chỉ ra đặc trưng ở một lĩnh vực nào đó của chủ nghĩa xã hội.',
+      'Chỉ tiếp cận ở góc độ kinh tế.',
+      'Chỉ tiếp cận ở góc độ chính trị.'
     ],
-    correctAnswer: 0,
-    correctLabel: 'A. Nâng cao đời sống vật chất và tinh thần của nhân dân',
+    correctAnswer: 1,
+    correctLabel: 'B. Tiếp cận ở nhiều góc độ khác nhau bằng cách chỉ ra đặc trưng ở một lĩnh vực nào đó của chủ nghĩa xã hội.',
     explanation:
-      'Theo quan niệm Hồ Chí Minh, chủ nghĩa xã hội hướng tới con người, với mục tiêu cao nhất là không ngừng nâng cao đời sống vật chất và tinh thần cho nhân dân.',
+      'Giáo trình HCM202, trang 53: Hồ Chí Minh không đóng khung một định nghĩa cứng nhắc mà tiếp cận CNXH ở nhiều góc độ, chỉ ra đặc trưng cụ thể trên từng lĩnh vực.',
     knowledgeScroll: {
       eliminateOptionIndex: 3,
-      clue: 'Mục tiêu của CNXH trong tư tưởng Hồ Chí Minh luôn lấy con người và đời sống nhân dân làm trung tâm.'
+      clue: 'Hồ Chí Minh nhìn nhận khái niệm này một cách linh hoạt, toàn diện từ nhiều khía cạnh.'
     }
   },
   {
     id: 'Q2',
     phase: 1,
     orderInPhase: 2,
-    type: QUESTION_TYPES.TRUE_FALSE,
-    typeLabel: 'True / False',
+    type: QUESTION_TYPES.MULTIPLE_CHOICE,
+    typeLabel: 'Multiple Choice (Trọng tâm)',
     difficulty: 'normal',
     basePoints: 100,
-    timeLimit: 15,
+    timeLimit: 20,
     loseLifeOnWrong: false,
     isOpenEnded: false,
-    prompt: 'Trong xã hội xã hội chủ nghĩa theo tư tưởng Hồ Chí Minh, nhân dân là người làm chủ.',
-    options: ['Đúng', 'Sai'],
-    correctAnswer: 0,
-    correctLabel: 'Đúng',
+    prompt: 'Theo Hồ Chí Minh, chủ nghĩa xã hội trước hết nhằm mục tiêu gì?',
+    options: [
+      'Phát triển khoa học - kỹ thuật.',
+      'Phát triển sức sản xuất.',
+      'Làm cho nhân dân lao động thoát nạn bần cùng, làm cho mọi người có công ăn việc làm, được ấm no và sống một đời hạnh phúc.',
+      'Phát triển công cụ lao động, phương tiện lao động.'
+    ],
+    correctAnswer: 2,
+    correctLabel:
+      'C. Làm cho nhân dân lao động thoát nạn bần cùng, làm cho mọi người có công ăn việc làm, được ấm no và sống một đời hạnh phúc.',
     explanation:
-      'Quyền làm chủ của nhân dân là bản chất cốt lõi của xã hội xã hội chủ nghĩa theo tư tưởng Hồ Chí Minh.',
+      'Giáo trình HCM202, trang 53: Mục tiêu trước hết và thiết thực nhất của CNXH là giải phóng nhân dân lao động khỏi bần cùng, có việc làm, ấm no và hạnh phúc.',
     knowledgeScroll: {
-      eliminateOptionIndex: null,
-      clue: 'Hãy nhớ lại vai trò trung tâm của nhân dân trong xã hội mới.'
+      eliminateOptionIndex: 3,
+      clue: 'Mục tiêu trước hết hướng trực tiếp đến đời sống, việc làm và hạnh phúc của nhân dân lao động.'
     }
   },
   {
@@ -58,84 +64,82 @@ export const phase1Questions = [
     phase: 1,
     orderInPhase: 3,
     type: QUESTION_TYPES.MULTIPLE_CHOICE,
-    typeLabel: 'Multiple Choice',
+    typeLabel: 'Multiple Choice (Trọng tâm)',
     difficulty: 'normal',
     basePoints: 100,
     timeLimit: 20,
     loseLifeOnWrong: false,
     isOpenEnded: false,
-    prompt: 'Cụm từ nào thể hiện khát vọng về một xã hội phát triển theo tư tưởng Hồ Chí Minh?',
+    prompt: 'Trong chế độ xã hội chủ nghĩa và cộng sản chủ nghĩa, lợi ích cá nhân có mối quan hệ như thế nào với lợi ích tập thể?',
     options: [
-      'Tăng trưởng nhanh, thu hẹp quyền dân chủ',
-      'Dân giàu, nước mạnh',
-      'Ưu tiên lợi ích cá nhân, tách rời cộng đồng',
-      'Độc lập tách rời đời sống nhân dân'
+      'Lợi ích cá nhân là nằm trong lợi ích của tập thể, là một bộ phận của lợi ích tập thể.',
+      'Lợi ích cá nhân tách biệt với lợi ích tập thể.',
+      'Lợi ích cá nhân đối lập với lợi ích tập thể.',
+      'Lợi ích cá nhân thay thế lợi ích tập thể.'
     ],
-    correctAnswer: 1,
-    correctLabel: 'B. Dân giàu, nước mạnh',
+    correctAnswer: 0,
+    correctLabel: 'A. Lợi ích cá nhân là nằm trong lợi ích của tập thể, là một bộ phận của lợi ích tập thể.',
     explanation:
-      '“Dân giàu, nước mạnh” thể hiện khát vọng xuyên suốt về một đất nước độc lập đi liền với cuộc sống ấm no, hạnh phúc của nhân dân.',
+      'Giáo trình HCM202, trang 53: Trong chế độ XHCN và CSCN, lợi ích cá nhân thống nhất, nằm trong và là một bộ phận của lợi ích tập thể.',
     knowledgeScroll: {
-      eliminateOptionIndex: 0,
-      clue: 'Khát vọng này gắn trực tiếp sự thịnh vượng của “Dân” với sức mạnh của “Nước”.'
+      eliminateOptionIndex: 2,
+      clue: 'Lợi ích cá nhân không tách rời hay đối lập, mà gắn hữu cơ trong lợi ích chung.'
     }
   },
   {
     id: 'Q4',
     phase: 1,
     orderInPhase: 4,
-    type: QUESTION_TYPES.MATCHING,
-    typeLabel: 'Matching',
-    difficulty: 'matching',
+    type: QUESTION_TYPES.MULTIPLE_CHOICE,
+    typeLabel: 'Multiple Choice',
+    difficulty: 'normal',
     basePoints: 200,
-    timeLimit: 35,
+    timeLimit: 25,
     loseLifeOnWrong: false,
     isOpenEnded: false,
-    prompt: 'Ghép các yếu tố trong mong muốn giản dị của Hồ Chí Minh về cuộc sống nhân dân với mục tiêu tương ứng.',
-    matchingPairs: [
-      { left: '1. Cơm ăn', rightKey: 'b', rightText: 'Đời sống (bảo đảm ăn no, sinh hoạt ổn định)' },
-      { left: '2. Áo mặc', rightKey: 'c', rightText: 'Nhu cầu cơ bản (bảo đảm mặc ấm, thiết yếu hằng ngày)' },
-      { left: '3. Học hành', rightKey: 'a', rightText: 'Giáo dục (nâng cao dân trí, phát triển tri thức)' }
+    prompt: 'Chủ nghĩa xã hội và chủ nghĩa cộng sản giống nhau ở chỗ nào?',
+    options: [
+      'Hoàn toàn không còn vết tích xã hội cũ.',
+      'Sức sản xuất đã phát triển cao; nền tảng kinh tế thì tư liệu sản xuất đều là của chung; không có giai cấp áp bức bóc lột.',
+      'Vẫn còn chút ít vết tích xã hội cũ.',
+      'Còn tồn tại giai cấp áp bức bóc lột.'
     ],
-    shuffledRight: [
-      { key: 'a', text: 'Giáo dục (nâng cao dân trí, phát triển tri thức)' },
-      { key: 'b', text: 'Đời sống (bảo đảm ăn no, sinh hoạt ổn định)' },
-      { key: 'c', text: 'Nhu cầu cơ bản (bảo đảm mặc ấm, thiết yếu hằng ngày)' }
-    ],
-    correctAnswer: '1-b, 2-c, 3-a',
-    correctLabel: '1–b (Cơm ăn → Đời sống) | 2–c (Áo mặc → Nhu cầu cơ bản) | 3–a (Học hành → Giáo dục)',
+    correctAnswer: 1,
+    correctLabel:
+      'B. Sức sản xuất đã phát triển cao; nền tảng kinh tế thì tư liệu sản xuất đều là của chung; không có giai cấp áp bức bóc lột.',
     explanation:
-      'Quan niệm của Hồ Chí Minh về CNXH rất gần gũi, thiết thực: xuất phát từ những nhu cầu sống thiết yếu nhất của người dân như cơm ăn, áo mặc và quyền được học hành.',
+      'Giáo trình HCM202, trang 53: Điểm giống nhau cơ bản là sức sản xuất phát triển cao, tư liệu sản xuất thuộc sở hữu chung và không còn giai cấp áp bức bóc lột.',
     knowledgeScroll: {
-      eliminateOptionIndex: null,
-      clue: 'Cặp chắc chắn: 3. Học hành → a. Giáo dục (nâng cao dân trí, phát triển tri thức).'
+      eliminateOptionIndex: 3,
+      clue: 'Điểm chung của hai giai đoạn nằm ở sức sản xuất cao, tư liệu sản xuất là của chung và xóa bỏ áp bức.'
     }
   },
   {
     id: 'Q5',
     phase: 1,
     orderInPhase: 5,
-    type: QUESTION_TYPES.FILL_BLANK,
+    type: QUESTION_TYPES.MULTIPLE_CHOICE,
     typeLabel: 'Boss Question — Mở cổng làng',
     difficulty: 'boss',
     basePoints: 250,
     timeLimit: 25,
     loseLifeOnWrong: true,
     isOpenEnded: false,
-    prompt: 'Điền cụm từ còn thiếu để hoàn thiện câu nói quen thuộc thể hiện mục tiêu xã hội XHCN: “Ai cũng có cơm ăn, áo mặc, ai cũng được…”',
+    prompt: 'Chủ nghĩa xã hội và chủ nghĩa cộng sản khác nhau ở chỗ nào?',
     options: [
-      'Học hành',
-      'Nghỉ hưu sớm',
-      'Đi du lịch nước ngoài',
-      'Sở hữu đất đai riêng'
+      'Chủ nghĩa xã hội vẫn còn chút ít vết tích xã hội cũ. Xã hội cộng sản thì hoàn toàn không còn vết tích xã hội cũ.',
+      'Chủ nghĩa xã hội hoàn toàn không còn vết tích xã hội cũ.',
+      'Xã hội cộng sản vẫn còn chút ít vết tích xã hội cũ.',
+      'Cả hai đều hoàn toàn không còn vết tích xã hội cũ.'
     ],
     correctAnswer: 0,
-    correctLabel: 'A. Học hành',
+    correctLabel:
+      'A. Chủ nghĩa xã hội vẫn còn chút ít vết tích xã hội cũ. Xã hội cộng sản thì hoàn toàn không còn vết tích xã hội cũ.',
     explanation:
-      'Giáo dục (“ai cũng được học hành”) cùng với ấm no (“cơm ăn, áo mặc”) là mục tiêu thiết thực hàng đầu để người dân phát triển toàn diện và làm chủ xã hội.',
+      'Giáo trình HCM202, trang 53: Khác biệt cốt lõi là CNXH vẫn còn chút ít vết tích của xã hội cũ, còn xã hội cộng sản thì hoàn toàn không còn.',
     knowledgeScroll: {
-      eliminateOptionIndex: 2,
-      clue: 'Cụm từ gồm 2 tiếng, gắn với việc nâng cao tri thức và mở mang dân trí.'
+      eliminateOptionIndex: 3,
+      clue: 'CNXH là giai đoạn đầu nên chưa thể xóa sạch ngay lập tức mọi vết tích xã hội cũ.'
     }
   }
 ];

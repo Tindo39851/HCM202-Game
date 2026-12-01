@@ -1,7 +1,7 @@
 import { QUESTION_TYPES } from '../config/constants.js';
 
 /**
- * Dữ liệu 5 câu hỏi Phase 03 - Four Pillars (bám sát docs/06-QUESTIONS-BANK.md).
+ * Dữ liệu 5 câu hỏi Phase 03 - Four Pillars (từ PDF thuyết trình — Phần C, giáo trình trang 55–57).
  */
 export const phase3Questions = [
   {
@@ -9,26 +9,27 @@ export const phase3Questions = [
     phase: 3,
     orderInPhase: 1,
     type: QUESTION_TYPES.MULTIPLE_CHOICE,
-    typeLabel: 'Multiple Choice',
+    typeLabel: 'Multiple Choice (Trọng tâm)',
     difficulty: 'normal',
     basePoints: 100,
     timeLimit: 20,
     loseLifeOnWrong: false,
     isOpenEnded: false,
-    prompt: 'Về chính trị, xã hội XHCN mà nhân dân ta xây dựng là chế độ gì?',
+    prompt: 'Chế độ dân chủ trong xã hội xã hội chủ nghĩa được thể hiện trước hết như thế nào?',
     options: [
-      'Chế độ do một nhóm lợi ích nhỏ nắm quyền',
-      'Chế độ do nhân dân làm chủ',
-      'Chế độ quân chủ lập hiến',
-      'Chế độ kỹ trị khép kín'
+      'Xã hội do giai cấp công nhân làm chủ.',
+      'Xã hội do giai cấp nông dân làm chủ.',
+      'Xã hội do nhân dân làm chủ, nhân dân là chủ dưới sự lãnh đạo của Đảng Cộng sản trên nền tảng liên minh công - nông.',
+      'Xã hội do giai cấp thống trị làm chủ.'
     ],
-    correctAnswer: 1,
-    correctLabel: 'B. Chế độ do nhân dân làm chủ',
+    correctAnswer: 2,
+    correctLabel:
+      'C. Xã hội do nhân dân làm chủ, nhân dân là chủ dưới sự lãnh đạo của Đảng Cộng sản trên nền tảng liên minh công - nông.',
     explanation:
-      'Đặc trưng chính trị hàng đầu của CNXH là xây dựng một chế độ dân chủ thực sự, do nhân dân làm chủ.',
+      'Giáo trình HCM202, trang 55: Đặc trưng chính trị cốt lõi là xã hội do nhân dân làm chủ, nhân dân là chủ dưới sự lãnh đạo của Đảng Cộng sản trên nền tảng liên minh công - nông.',
     knowledgeScroll: {
-      eliminateOptionIndex: 2,
-      clue: 'Quyền lực nhà nước và quyền quyết định thuộc về chính nhân dân.'
+      eliminateOptionIndex: 3,
+      clue: 'Nêu đầy đủ cả quyền làm chủ của nhân dân, vai trò lãnh đạo của Đảng và liên minh công - nông.'
     }
   },
   {
@@ -42,20 +43,21 @@ export const phase3Questions = [
     timeLimit: 25,
     loseLifeOnWrong: false,
     isOpenEnded: false,
-    prompt: 'Đặc trưng kinh tế của CNXH được trình bày trong bài nhấn mạnh điều gì?',
+    prompt: 'Về kinh tế, xã hội xã hội chủ nghĩa có đặc trưng cơ bản nào?',
     options: [
-      'Chỉ duy trì sản xuất nông nghiệp thủ công truyền thống',
-      'Lực lượng sản xuất phát triển hiện đại và công hữu về tư liệu sản xuất chủ yếu',
-      'Tư nhân hóa toàn bộ mọi tư liệu sản xuất thiết yếu',
-      'Phát triển kinh tế tách rời mục tiêu phục vụ nhân dân'
+      'Xã hội có nền kinh tế phát triển cao dựa trên chế độ tư hữu về tư liệu sản xuất.',
+      'Xã hội có nền kinh tế phát triển cao dựa trên lực lượng sản xuất hiện đại và chế độ công hữu về tư liệu sản xuất chủ yếu.',
+      'Xã hội có nền kinh tế dựa trên lực lượng sản xuất lạc hậu.',
+      'Xã hội có nền kinh tế dựa trên chế độ sở hữu tư nhân.'
     ],
     correctAnswer: 1,
-    correctLabel: 'B. Lực lượng sản xuất phát triển hiện đại và công hữu về tư liệu sản xuất chủ yếu',
+    correctLabel:
+      'B. Xã hội có nền kinh tế phát triển cao dựa trên lực lượng sản xuất hiện đại và chế độ công hữu về tư liệu sản xuất chủ yếu.',
     explanation:
-      'Đặc trưng kinh tế kết hợp giữa nền kinh tế phát triển cao dựa trên lực lượng sản xuất hiện đại và chế độ công hữu về các tư liệu sản xuất chủ yếu.',
+      'Giáo trình HCM202, trang 56: Đặc trưng kinh tế kết hợp lực lượng sản xuất hiện đại với chế độ công hữu về tư liệu sản xuất chủ yếu.',
     knowledgeScroll: {
-      eliminateOptionIndex: 0,
-      clue: 'Có hai vế then chốt: “lực lượng sản xuất hiện đại” và “chế độ công hữu”.'
+      eliminateOptionIndex: 2,
+      clue: 'Kết hợp hai yếu tố then chốt: lực lượng sản xuất hiện đại và chế độ công hữu.'
     }
   },
   {
@@ -63,59 +65,54 @@ export const phase3Questions = [
     phase: 3,
     orderInPhase: 3,
     type: QUESTION_TYPES.MULTIPLE_CHOICE,
-    typeLabel: 'Multiple Choice',
+    typeLabel: 'Multiple Choice (Trọng tâm)',
     difficulty: 'normal',
     basePoints: 100,
     timeLimit: 25,
     loseLifeOnWrong: false,
     isOpenEnded: false,
-    prompt: 'Đặc trưng văn hóa – xã hội của chủ nghĩa xã hội hướng đến điều gì?',
+    prompt: 'Về văn hóa, đạo đức và các quan hệ xã hội, xã hội xã hội chủ nghĩa có đặc trưng cơ bản nào?',
     options: [
-      'Văn hóa, đạo đức phát triển và quan hệ xã hội công bằng, hợp lý',
-      'Đồng nhất toàn bộ văn hóa dân tộc với thị hiếu bên ngoài',
-      'Đề cao tăng trưởng vật chất, bỏ qua đạo đức xã hội',
-      'Duy trì phân tầng đặc quyền cố định giữa các nhóm dân cư'
+      'Xã hội xã hội chủ nghĩa có trình độ phát triển cao về văn hoá và đạo đức, bảo đảm sự công bằng, hợp lý trong các quan hệ xã hội.',
+      'Chỉ bảo đảm sự phát triển cao về văn hóa.',
+      'Chỉ bảo đảm sự phát triển cao về đạo đức.',
+      'Chỉ bảo đảm sự phát triển của nền kinh tế.'
     ],
     correctAnswer: 0,
-    correctLabel: 'A. Văn hóa, đạo đức phát triển và quan hệ xã hội công bằng, hợp lý',
+    correctLabel:
+      'A. Xã hội xã hội chủ nghĩa có trình độ phát triển cao về văn hoá và đạo đức, bảo đảm sự công bằng, hợp lý trong các quan hệ xã hội.',
     explanation:
-      'Xã hội XHCN hướng tới nền văn hóa và đạo đức phát triển cao, bảo đảm các quan hệ xã hội công bằng, hợp lý và tôn trọng con người.',
+      'Giáo trình HCM202, trang 56: Xã hội XHCN phát triển cao về cả văn hóa và đạo đức, bảo đảm công bằng, hợp lý trong các quan hệ xã hội.',
     knowledgeScroll: {
       eliminateOptionIndex: 3,
-      clue: 'Nhấn mạnh hai trục: “văn hóa – đạo đức” và “công bằng, hợp lý”.'
+      clue: 'Không chỉ riêng một mặt mà bao gồm đồng thời văn hóa, đạo đức và công bằng, hợp lý trong quan hệ xã hội.'
     }
   },
   {
     id: 'Q14',
     phase: 3,
     orderInPhase: 4,
-    type: QUESTION_TYPES.MATCHING,
-    typeLabel: 'Matching — Bốn trụ cột CNXH',
-    difficulty: 'matching',
+    type: QUESTION_TYPES.MULTIPLE_CHOICE,
+    typeLabel: 'Multiple Choice — Nguyên tắc phân phối',
+    difficulty: 'normal',
     basePoints: 200,
-    timeLimit: 35,
+    timeLimit: 25,
     loseLifeOnWrong: false,
     isOpenEnded: false,
-    prompt: 'Ghép 4 đặc trưng cơ bản của CNXH với 4 lĩnh vực tương ứng.',
-    matchingPairs: [
-      { left: '1. Chính trị', rightKey: 'c', rightText: 'Chế độ dân chủ do nhân dân làm chủ' },
-      { left: '2. Kinh tế', rightKey: 'a', rightText: 'Lực lượng sản xuất phát triển hiện đại, công hữu tư liệu sản xuất chủ yếu' },
-      { left: '3. Văn hóa – Xã hội', rightKey: 'd', rightText: 'Văn hóa, đạo đức phát triển, quan hệ xã hội công bằng, hợp lý' },
-      { left: '4. Chủ thể xây dựng', rightKey: 'b', rightText: 'Nhân dân tự giác, đoàn kết xây dựng dưới sự lãnh đạo của Đảng' }
+    prompt: 'Trong xã hội xã hội chủ nghĩa, ai cũng được hưởng thành quả lao động của mình trên nguyên tắc nào?',
+    options: [
+      'Làm nhiều hay làm ít đều hưởng như nhau.',
+      'Làm nhiều thì hưởng ít, làm ít thì hưởng nhiều.',
+      'Làm nhiều thì hưởng nhiều, làm ít thì hưởng ít, không làm thì không hưởng.',
+      'Không làm vẫn được hưởng như người lao động.'
     ],
-    shuffledRight: [
-      { key: 'a', text: 'Lực lượng sản xuất phát triển hiện đại, công hữu tư liệu sản xuất chủ yếu' },
-      { key: 'b', text: 'Nhân dân tự giác, đoàn kết xây dựng dưới sự lãnh đạo của Đảng' },
-      { key: 'c', text: 'Chế độ dân chủ do nhân dân làm chủ' },
-      { key: 'd', text: 'Văn hóa, đạo đức phát triển, quan hệ xã hội công bằng, hợp lý' }
-    ],
-    correctAnswer: '1-c, 2-a, 3-d, 4-b',
-    correctLabel: '1–c | 2–a | 3–d | 4–b',
+    correctAnswer: 2,
+    correctLabel: 'C. Làm nhiều thì hưởng nhiều, làm ít thì hưởng ít, không làm thì không hưởng.',
     explanation:
-      'Bốn trụ cột Chính trị – Kinh tế – Văn hóa/Xã hội – Chủ thể xây dựng gắn bó chặt chẽ, tạo thành cấu trúc hoàn chỉnh của xã hội XHCN.',
+      'Giáo trình HCM202, trang 57: Nguyên tắc phân phối công bằng theo lao động là làm nhiều hưởng nhiều, làm ít hưởng ít, không làm thì không hưởng (trừ người chưa/không còn khả năng lao động).',
     knowledgeScroll: {
-      eliminateOptionIndex: null,
-      clue: 'Cặp chắc chắn: 2. Kinh tế → a. Lực lượng sản xuất hiện đại & công hữu tư liệu sản xuất chủ yếu.'
+      eliminateOptionIndex: 1,
+      clue: 'Thành quả hưởng thụ tương xứng trực tiếp với mức độ đóng góp lao động.'
     }
   },
   {
@@ -129,20 +126,20 @@ export const phase3Questions = [
     timeLimit: 20,
     loseLifeOnWrong: true,
     isOpenEnded: false,
-    prompt: 'Ai là chủ thể xây dựng chủ nghĩa xã hội dưới sự lãnh đạo của Đảng?',
+    prompt: 'Về chủ thể xây dựng chủ nghĩa xã hội, Hồ Chí Minh xác định như thế nào?',
     options: [
-      'Nhân dân',
-      'Riêng đội ngũ chuyên gia nước ngoài',
-      'Chỉ cơ quan hành chính cấp trung ương',
-      'Các tập đoàn tư nhân đơn lẻ'
+      'Chủ nghĩa xã hội là công trình của giai cấp công nhân.',
+      'Chủ nghĩa xã hội là công trình của giai cấp nông dân.',
+      'Chủ nghĩa xã hội là công trình của đội ngũ cán bộ.',
+      'Chủ nghĩa xã hội là công trình tập thể của nhân dân dưới sự lãnh đạo của Đảng Cộng sản.'
     ],
-    correctAnswer: 0,
-    correctLabel: 'A. Nhân dân',
+    correctAnswer: 3,
+    correctLabel: 'D. Chủ nghĩa xã hội là công trình tập thể của nhân dân dưới sự lãnh đạo của Đảng Cộng sản.',
     explanation:
-      'Chủ nghĩa xã hội là công trình tập thể của chính nhân dân lao động tự xây dựng nên dưới sự lãnh đạo của Đảng.',
+      'Giáo trình HCM202, trang 57: Chủ nghĩa xã hội là công trình tập thể của nhân dân tự xây dựng nên dưới sự lãnh đạo của Đảng Cộng sản.',
     knowledgeScroll: {
-      eliminateOptionIndex: 1,
-      clue: 'Chủ nghĩa xã hội không do ai ban phát, mà do chính người dân tạo dựng.'
+      eliminateOptionIndex: 2,
+      clue: 'Chủ thể xây dựng là toàn thể nhân dân dưới sự lãnh đạo của Đảng Cộng sản.'
     }
   }
 ];

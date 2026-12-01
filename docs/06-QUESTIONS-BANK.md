@@ -1,9 +1,9 @@
 # Ngân hàng 25 câu hỏi & Đáp án — HCM202: The Socialism Quest
 
 > **LƯU Ý KIỂM DUYỆT NỘI DUNG:**
-> 1. Toàn bộ 25 câu hỏi dưới đây được soạn **bám sát 100% dàn ý 9 slide và bảng 25 câu trong tài liệu bạn đã cung cấp**, tuyệt đối không tự bịa đặt số liệu, mốc năm hay trích dẫn ngoài tài liệu.
-> 2. Trong bản thiết kế gốc của bạn, các câu hỏi mới có **nội dung hỏi + đáp án đúng**. Phần bổ sung trong tài liệu này gồm: **3 phương án nhiễu hợp lý (cho câu 4 lựa chọn)**, **giải thích ngắn**, **manh mối Knowledge Scroll**, **thời gian**, **điểm** và **thang chấm lập luận (Rubric)** cho câu mở.
-> 3. Bạn có thể đọc rà soát và chỉnh câu chữ ngay tại đây trước khi mình chuyển thành dữ liệu `src/data/phase1.js` … `phase5.js`.
+> 1. **Phase 01–03 (`Q1–Q15`) và Tie-breaker (`TB-1..TB-3`)** được lấy nguyên văn từ **PDF câu hỏi thuyết trình (Giáo trình Tư tưởng Hồ Chí Minh — HCM202, trang 53–57)** ở định dạng **Multiple Choice (4 phương án A/B/C/D)** và đồng bộ 100% với mã nguồn `src/data/phase1.js` … `phase3.js` và `src/data/tiebreaker.js`.
+> 2. **Phase 04–05 (`Q16–Q25`)** giữ nguyên bộ câu hỏi vận dụng, tình huống, sắp xếp trình tự (`Arrange Order`) và thử thách Boss (`Rubric` / trình bày 30s/đội) trong `src/data/phase4.js` và `src/data/phase5.js`.
+> 3. Tài liệu này là bản đối chiếu trực tiếp cho MC/Giảng viên sử dụng khi vận hành `/host` và màn chiếu `/game`.
 
 ---
 
@@ -11,216 +11,210 @@
 
 | Loại thử thách | Điểm cơ bản | Thời gian chuẩn | Mất 1 ❤️ khi sai? | Ghi chú |
 | :--- | :---: | :---: | :---: | :--- |
-| **Multiple Choice (Thường)** | `+100` | `20–25s` | Không | Cộng `+50` nếu trả lời đúng trong 5s đầu (trừ khi dùng Scroll) |
-| **Multiple Choice (Khó)** | `+150` | `25–30s` | Tùy câu | Áp dụng cho các câu lý luận/vận dụng nâng cao (Q6, Q12, Q21) |
-| **True / False** | `+100` | `15–20s` | Không (trừ Phase 5) | Câu 23 thuộc Phase 5 nên có mất mạng khi sai |
-| **Matching** | `+200` | `35–40s` | Không | Đúng toàn bộ các cặp mới được điểm |
-| **Arrange Order** | `+200` | `35s` | Không | Đúng toàn bộ trình tự mới được điểm |
-| **Boss / Scenario / Decision** | `+250` | `30–40s` | **Có** | Áp dụng ở Q5, Q10, Q15, Q20 và toàn bộ Phase 5 (Q21–Q25) |
+| **Multiple Choice (Thường / Trọng tâm)** | `+100` | `20–25s` | Không | Cộng `+50` nếu trả lời đúng trong 5s đầu (trừ khi dùng Scroll) |
+| **Multiple Choice (Khó)** | `+150` | `25s` | Không | Áp dụng cho Q6, Q12 (`Q21` ở Phase 5 chấm Rubric `+250`) |
+| **Multiple Choice (Mốc thưởng nâng cao)** | `+200` | `25s` | Không | Áp dụng cho Q4, Q9 (Mảnh bản đồ thứ 4), Q14 (Nguyên tắc phân phối) |
+| **True / False** | `+100` / `+150` | `15s` | Không (trừ Phase 5) | Q18 (`+100`), Q23 (`+150`, thuộc Phase 5 nên sai mất 1 ❤️) |
+| **Arrange Order** | `+200` | `35s` | Không | Q19 — Đúng toàn bộ 6 thẻ theo trình tự mới được điểm |
+| **Boss / Scenario / Decision** | `+250` | `20–35s` | **Có** | Áp dụng ở Q5, Q10, Q15, Q20 và toàn bộ Phase 5 (Q21–Q25) |
 
 ---
 
 ## PHASE 01 – THE ORIGIN (Khởi nguồn CNXH)
-**Chủ đề:** Quan niệm Hồ Chí Minh về chủ nghĩa xã hội.  
-**Cơ chế đặc biệt:** Trả lời xong Q5 → Cổng làng phát sáng và mở ra khu vực tiếp theo.
+- **Chủ đề:** Quan niệm Hồ Chí Minh về chủ nghĩa xã hội (Giáo trình HCM202, trang 53).
+- **Cơ chế đặc biệt:** Trả lời đúng Q5 → Cổng làng phát sáng và mở khóa Phase 02.
 
-### Câu 1 (Q1) — Multiple Choice (Thường)
+### Câu 1 (Q1) — Multiple Choice
 - **Thời gian:** 25 giây | **Điểm:** +100 | **Mất mạng khi sai:** Không
-- **Câu hỏi:** Theo tư tưởng Hồ Chí Minh, mục tiêu cao nhất của chủ nghĩa xã hội là gì?
+- **Câu hỏi:** Trong các tác phẩm của mình, Hồ Chí Minh tiếp cận khái niệm “chủ nghĩa xã hội” như thế nào?
 - **Các phương án:**
-  - **A.** Nâng cao đời sống vật chất và tinh thần của nhân dân
-  - **B.** Tập trung mở rộng quy mô sản xuất công nghiệp nặng bằng mọi giá
-  - **C.** Chỉ ưu tiên phát triển thương mại đối ngoại với các nước lớn
-  - **D.** Xây dựng bộ máy hành chính tập trung thật cồng kềnh
-- **Đáp án đúng:** **A**
-- **Giải thích:** Theo quan niệm Hồ Chí Minh, chủ nghĩa xã hội hướng tới con người, với mục tiêu cao nhất là không ngừng nâng cao đời sống vật chất và tinh thần cho nhân dân.
-- **Knowledge Scroll:** Loại bỏ phương án **D**; gợi ý: *“Mục tiêu của CNXH trong tư tưởng Hồ Chí Minh luôn lấy con người và đời sống nhân dân làm trung tâm.”*
+  - **A.** Đưa ra một định nghĩa cố định về chủ nghĩa xã hội.
+  - **B.** Tiếp cận ở nhiều góc độ khác nhau bằng cách chỉ ra đặc trưng ở một lĩnh vực nào đó của chủ nghĩa xã hội.
+  - **C.** Chỉ tiếp cận ở góc độ kinh tế.
+  - **D.** Chỉ tiếp cận ở góc độ chính trị.
+- **Đáp án đúng:** **B** (`B. Tiếp cận ở nhiều góc độ khác nhau bằng cách chỉ ra đặc trưng ở một lĩnh vực nào đó của chủ nghĩa xã hội.`)
+- **Giải thích:** Giáo trình HCM202, trang 53: Hồ Chí Minh không đóng khung một định nghĩa cứng nhắc mà tiếp cận CNXH ở nhiều góc độ, chỉ ra đặc trưng cụ thể trên từng lĩnh vực.
+- **Knowledge Scroll:** Loại bỏ phương án **D** (index `3`); gợi ý: *“Hồ Chí Minh nhìn nhận khái niệm này một cách linh hoạt, toàn diện từ nhiều khía cạnh.”*
 
-### Câu 2 (Q2) — True / False
-- **Thời gian:** 15 giây | **Điểm:** +100 | **Mất mạng khi sai:** Không
-- **Câu hỏi:** Trong xã hội xã hội chủ nghĩa theo tư tưởng Hồ Chí Minh, nhân dân là người làm chủ.
-- **Phương án:** `Đúng` / `Sai`
-- **Đáp án đúng:** **Đúng**
-- **Giải thích:** Quyền làm chủ của nhân dân là bản chất cốt lõi của xã hội xã hội chủ nghĩa theo tư tưởng Hồ Chí Minh.
-- **Knowledge Scroll:** Gợi ý: *“Hãy nhớ lại vai trò trung tâm của nhân dân trong xã hội mới.”*
-
-### Câu 3 (Q3) — Multiple Choice (Thường)
+### Câu 2 (Q2) — Multiple Choice (Trọng tâm)
 - **Thời gian:** 20 giây | **Điểm:** +100 | **Mất mạng khi sai:** Không
-- **Câu hỏi:** Cụm từ nào thể hiện khát vọng về một xã hội phát triển theo tư tưởng Hồ Chí Minh?
+- **Câu hỏi:** Theo Hồ Chí Minh, chủ nghĩa xã hội trước hết nhằm mục tiêu gì?
 - **Các phương án:**
-  - **A.** Tăng trưởng nhanh, thu hẹp quyền dân chủ
-  - **B.** Dân giàu, nước mạnh
-  - **C.** Ưu tiên lợi ích cá nhân, tách rời cộng đồng
-  - **D.** Độc lập tách rời đời sống nhân dân
-- **Đáp án đúng:** **B**
-- **Giải thích:** “Dân giàu, nước mạnh” thể hiện khát vọng xuyên suốt về một đất nước độc lập đi liền với cuộc sống ấm no, hạnh phúc của nhân dân.
-- **Knowledge Scroll:** Loại bỏ phương án **A**; gợi ý: *“Khát vọng này gắn trực tiếp sự thịnh vượng của ‘Dân’ với sức mạnh của ‘Nước’.”*
+  - **A.** Phát triển khoa học - kỹ thuật.
+  - **B.** Phát triển sức sản xuất.
+  - **C.** Làm cho nhân dân lao động thoát nạn bần cùng, làm cho mọi người có công ăn việc làm, được ấm no và sống một đời hạnh phúc.
+  - **D.** Phát triển công cụ lao động, phương tiện lao động.
+- **Đáp án đúng:** **C** (`C. Làm cho nhân dân lao động thoát nạn bần cùng, làm cho mọi người có công ăn việc làm, được ấm no và sống một đời hạnh phúc.`)
+- **Giải thích:** Giáo trình HCM202, trang 53: Mục tiêu trước hết và thiết thực nhất của CNXH là giải phóng nhân dân lao động khỏi bần cùng, có việc làm, ấm no và hạnh phúc.
+- **Knowledge Scroll:** Loại bỏ phương án **D** (index `3`); gợi ý: *“Mục tiêu trước hết hướng trực tiếp đến đời sống, việc làm và hạnh phúc của nhân dân lao động.”*
 
-### Câu 4 (Q4) — Matching
-- **Thời gian:** 35 giây | **Điểm:** +200 | **Mất mạng khi sai:** Không
-- **Câu hỏi:** Ghép các yếu tố trong mong muốn giản dị của Hồ Chí Minh về cuộc sống nhân dân với mục tiêu tương ứng.
-- **Cột trái (Yếu tố):**
-  1. Cơm ăn
-  2. Áo mặc
-  3. Học hành
-- **Cột phải (Mục tiêu tương ứng — hiển thị xáo trộn trên màn chiếu):**
-  - **a.** Giáo dục (nâng cao dân trí, phát triển tri thức)
-  - **b.** Đời sống (bảo đảm ăn no, sinh hoạt ổn định)
-  - **c.** Nhu cầu cơ bản (bảo đảm mặc ấm, thiết yếu hằng ngày)
-- **Đáp án đúng:** `1 – b (Cơm ăn → Đời sống)` | `2 – c (Áo mặc → Nhu cầu cơ bản)` | `3 – a (Học hành → Giáo dục)`
-- **Giải thích:** Quan niệm của Hồ Chí Minh về CNXH rất gần gũi, thiết thực: xuất phát từ những nhu cầu sống thiết yếu nhất của người dân như cơm ăn, áo mặc và quyền được học hành.
-- **Knowledge Scroll:** Tiết lộ cặp **3 – a (Học hành → Giáo dục)**.
+### Câu 3 (Q3) — Multiple Choice (Trọng tâm)
+- **Thời gian:** 20 giây | **Điểm:** +100 | **Mất mạng khi sai:** Không
+- **Câu hỏi:** Trong chế độ xã hội chủ nghĩa và cộng sản chủ nghĩa, lợi ích cá nhân có mối quan hệ như thế nào với lợi ích tập thể?
+- **Các phương án:**
+  - **A.** Lợi ích cá nhân là nằm trong lợi ích của tập thể, là một bộ phận của lợi ích tập thể.
+  - **B.** Lợi ích cá nhân tách biệt với lợi ích tập thể.
+  - **C.** Lợi ích cá nhân đối lập với lợi ích tập thể.
+  - **D.** Lợi ích cá nhân thay thế lợi ích tập thể.
+- **Đáp án đúng:** **A** (`A. Lợi ích cá nhân là nằm trong lợi ích của tập thể, là một bộ phận của lợi ích tập thể.`)
+- **Giải thích:** Giáo trình HCM202, trang 53: Trong chế độ XHCN và CSCN, lợi ích cá nhân thống nhất, nằm trong và là một bộ phận của lợi ích tập thể.
+- **Knowledge Scroll:** Loại bỏ phương án **C** (index `2`); gợi ý: *“Lợi ích cá nhân không tách rời hay đối lập, mà gắn hữu cơ trong lợi ích chung.”*
 
-### Câu 5 (Q5) — Boss Question (Fill-in-blank / Mở cổng làng)
+### Câu 4 (Q4) — Multiple Choice
+- **Thời gian:** 25 giây | **Điểm:** +200 | **Mất mạng khi sai:** Không
+- **Câu hỏi:** Chủ nghĩa xã hội và chủ nghĩa cộng sản giống nhau ở chỗ nào?
+- **Các phương án:**
+  - **A.** Hoàn toàn không còn vết tích xã hội cũ.
+  - **B.** Sức sản xuất đã phát triển cao; nền tảng kinh tế thì tư liệu sản xuất đều là của chung; không có giai cấp áp bức bóc lột.
+  - **C.** Vẫn còn chút ít vết tích xã hội cũ.
+  - **D.** Còn tồn tại giai cấp áp bức bóc lột.
+- **Đáp án đúng:** **B** (`B. Sức sản xuất đã phát triển cao; nền tảng kinh tế thì tư liệu sản xuất đều là của chung; không có giai cấp áp bức bóc lột.`)
+- **Giải thích:** Giáo trình HCM202, trang 53: Điểm giống nhau cơ bản là sức sản xuất phát triển cao, tư liệu sản xuất thuộc sở hữu chung và không còn giai cấp áp bức bóc lột.
+- **Knowledge Scroll:** Loại bỏ phương án **D** (index `3`); gợi ý: *“Điểm chung của hai giai đoạn nằm ở sức sản xuất cao, tư liệu sản xuất là của chung và xóa bỏ áp bức.”*
+
+### Câu 5 (Q5) — Boss Question — Mở cổng làng (Multiple Choice)
 - **Thời gian:** 25 giây | **Điểm:** +250 | **Mất mạng khi sai:** **Có** (trừ 1 ❤️ nếu sai và không có Shield)
-- **Câu hỏi:** Điền cụm từ còn thiếu để hoàn thiện câu nói quen thuộc thể hiện mục tiêu xã hội XHCN:  
-  *“Ai cũng có cơm ăn, áo mặc, ai cũng được…”*
-- **Phương án gợi ý trắc nghiệm (hoặc các đội tự viết bảng nhỏ):**
-  - **A.** Học hành
-  - **B.** Nghỉ hưu sớm
-  - **C.** Đi du lịch nước ngoài
-  - **D.** Sở hữu đất đai riêng
-- **Đáp án đúng:** **Học hành** (Phương án **A**)
-- **Giải thích:** Giáo dục (“ai cũng được học hành”) cùng với ấm no (“cơm ăn, áo mặc”) là mục tiêu thiết thực hàng đầu để người dân phát triển toàn diện và làm chủ xã hội.
-- **Knowledge Scroll:** Loại bỏ phương án **C**; gợi ý: *“Cụm từ gồm 2 tiếng, gắn với việc nâng cao tri thức và mở mang dân trí.”*
+- **Câu hỏi:** Chủ nghĩa xã hội và chủ nghĩa cộng sản khác nhau ở chỗ nào?
+- **Các phương án:**
+  - **A.** Chủ nghĩa xã hội vẫn còn chút ít vết tích xã hội cũ. Xã hội cộng sản thì hoàn toàn không còn vết tích xã hội cũ.
+  - **B.** Chủ nghĩa xã hội hoàn toàn không còn vết tích xã hội cũ.
+  - **C.** Xã hội cộng sản vẫn còn chút ít vết tích xã hội cũ.
+  - **D.** Cả hai đều hoàn toàn không còn vết tích xã hội cũ.
+- **Đáp án đúng:** **A** (`A. Chủ nghĩa xã hội vẫn còn chút ít vết tích xã hội cũ. Xã hội cộng sản thì hoàn toàn không còn vết tích xã hội cũ.`)
+- **Giải thích:** Giáo trình HCM202, trang 53: Khác biệt cốt lõi là CNXH vẫn còn chút ít vết tích của xã hội cũ, còn xã hội cộng sản thì hoàn toàn không còn.
+- **Knowledge Scroll:** Loại bỏ phương án **D** (index `3`); gợi ý: *“CNXH là giai đoạn đầu nên chưa thể xóa sạch ngay lập tức mọi vết tích xã hội cũ.”*
 
 ---
 
 ## PHASE 02 – THE JOURNEY (Con đường tất yếu)
-**Chủ đề:** Tính tất yếu khách quan của quá độ lên CNXH ở Việt Nam.  
-**Cơ chế đặc biệt:** Thu thập đủ 4 mảnh bản đồ để mở cánh cửa sang Phase 03.
+- **Chủ đề:** Tiến lên chủ nghĩa xã hội là một tất yếu khách quan (Giáo trình HCM202, trang 54–55).
+- **Cơ chế đặc biệt:** Thu thập đủ 4 mảnh bản đồ (`Q6` Quá trình lịch sử - tự nhiên, `Q7` Con đường tùy hoàn cảnh, `Q8` Kinh qua chế độ dân chủ mới, `Q9` Quy luật sản xuất vật chất) và vượt qua Boss `Q10` để mở khóa Phase 03.
 
 ### Câu 6 (Q6) — Multiple Choice (Khó)
 - **Thời gian:** 25 giây | **Điểm:** +150 | **Mất mạng khi sai:** Không
-- **Câu hỏi:** Cơ sở lý luận được trình bày cho tính tất yếu của quá độ lên chủ nghĩa xã hội là gì?
+- **Câu hỏi:** Học thuyết về hình thái kinh tế - xã hội của C.Mác khẳng định sự phát triển của xã hội loài người là quá trình gì?
 - **Các phương án:**
-  - **A.** Chủ nghĩa thực dụng phương Tây
-  - **B.** Học thuyết hình thái kinh tế - xã hội của Marx
-  - **C.** Thuyết chu kỳ kinh tế ngắn hạn
-  - **D.** Học thuyết trọng thương cổ điển
-- **Đáp án đúng:** **B**
-- **Giải thích:** Theo lý luận nền tảng được trình bày trong bài, học thuyết hình thái kinh tế - xã hội của Marx chỉ ra sự phát triển tất yếu của lịch sử nhân loại hướng tới chủ nghĩa xã hội.
-- **Knowledge Scroll:** Loại bỏ phương án **D**; gợi ý: *“Đây là học thuyết nền tảng của chủ nghĩa Mác về quy luật vận động của các hình thái xã hội.”*
+  - **A.** Quá trình chủ quan.
+  - **B.** Quá trình lịch sử - tự nhiên.
+  - **C.** Quá trình ngẫu nhiên.
+  - **D.** Quá trình tự phát.
+- **Đáp án đúng:** **B** (`B. Quá trình lịch sử - tự nhiên.`)
+- **Giải thích:** Giáo trình HCM202, trang 54: Học thuyết hình thái kinh tế - xã hội của C.Mác khẳng định sự phát triển của xã hội loài người là một quá trình lịch sử - tự nhiên.
+- **Knowledge Scroll:** Loại bỏ phương án **C** (index `2`); gợi ý: *“Sự vận động của xã hội loài người tuân theo quy luật khách quan mang tính lịch sử - tự nhiên.”*
 
-### Câu 7 (Q7) — Multiple Choice (Thường)
+### Câu 7 (Q7) — Multiple Choice (Trọng tâm)
 - **Thời gian:** 20 giây | **Điểm:** +100 | **Mất mạng khi sai:** Không
-- **Câu hỏi:** Quá độ lên chủ nghĩa xã hội ở Việt Nam phù hợp với xu thế nào?
+- **Câu hỏi:** Ngay từ năm 1953, Hồ Chí Minh đã nhận thấy các dân tộc phát triển theo con đường như thế nào?
 - **Các phương án:**
-  - **A.** Xu thế khép kín tự cung tự cấp cục bộ
-  - **B.** Xu thế quay về chế độ phong kiến truyền thống
-  - **C.** Xu thế phát triển của thời đại
-  - **D.** Xu thế cạnh tranh quân sự đối đầu
-- **Đáp án đúng:** **C**
-- **Giải thích:** Con đường đi lên chủ nghĩa xã hội vừa bắt nguồn từ điều kiện lịch sử dân tộc vừa phù hợp với xu thế phát triển chung của thời đại.
-- **Knowledge Scroll:** Loại bỏ phương án **B**; gợi ý: *“Nhìn ở tầm vóc lịch sử thế giới: quá độ lên CNXH thuận theo dòng chảy chung của…”*
+  - **A.** Tùy hoàn cảnh, mà các dân tộc phát triển theo con đường khác nhau.
+  - **B.** Các dân tộc phát triển theo một con đường giống nhau.
+  - **C.** Tất cả các dân tộc đều đi thẳng đến chủ nghĩa xã hội.
+  - **D.** Tất cả các dân tộc đều phải kinh qua chế độ dân chủ mới.
+- **Đáp án đúng:** **A** (`A. Tùy hoàn cảnh, mà các dân tộc phát triển theo con đường khác nhau.`)
+- **Giải thích:** Giáo trình HCM202, trang 54: Ngay từ năm 1953, Hồ Chí Minh chỉ rõ tùy điều kiện lịch sử - cụ thể mà các dân tộc tiến lên CNXH theo những con đường khác nhau.
+- **Knowledge Scroll:** Loại bỏ phương án **B** (index `1`); gợi ý: *“Không có một khuôn mẫu duy nhất áp đặt cho mọi dân tộc; con đường đi phụ thuộc vào hoàn cảnh cụ thể.”*
 
-### Câu 8 (Q8) — True / False
-- **Thời gian:** 15 giây | **Điểm:** +100 | **Mất mạng khi sai:** Không
-- **Câu hỏi:** Nguyện vọng của nhân dân là một cơ sở thực tiễn cho tính tất yếu quá độ lên CNXH được nêu trong bài.
-- **Phương án:** `Đúng` / `Sai`
-- **Đáp án đúng:** **Đúng**
-- **Giải thích:** Nhân dân mong muốn một xã hội độc lập, tự do, ấm no, công bằng; đó chính là một trong các cơ sở thực tiễn quan trọng của con đường đi lên CNXH.
-- **Knowledge Scroll:** Gợi ý: *“Mục tiêu tối thượng của cách mạng là đáp ứng khát vọng chính đáng của nhân dân.”*
+### Câu 8 (Q8) — Multiple Choice
+- **Thời gian:** 20 giây | **Điểm:** +100 | **Mất mạng khi sai:** Không
+- **Câu hỏi:** Theo Hồ Chí Minh, những nước nào phải kinh qua chế độ dân chủ mới, rồi tiến lên chủ nghĩa xã hội?
+- **Các phương án:**
+  - **A.** Liên Xô.
+  - **B.** Liên Xô và Trung Quốc.
+  - **C.** Các nước Đông Âu, Trung Quốc, Việt Nam ta.
+  - **D.** Liên Xô và các nước Đông Âu.
+- **Đáp án đúng:** **C** (`C. Các nước Đông Âu, Trung Quốc, Việt Nam ta.`)
+- **Giải thích:** Giáo trình HCM202, trang 54: Các nước Đông Âu, Trung Quốc và Việt Nam ta phải kinh qua chế độ dân chủ mới, rồi tiến lên chủ nghĩa xã hội.
+- **Knowledge Scroll:** Loại bỏ phương án **A** (index `0`); gợi ý: *“Phương án đúng có nhắc trực tiếp tới Việt Nam ta cùng Đông Âu và Trung Quốc.”*
 
-### Câu 9 (Q9) — Matching
-- **Thời gian:** 40 giây | **Điểm:** +200 | **Mất mạng khi sai:** Không
-- **Câu hỏi:** Ghép 4 yếu tố tạo nên tính tất yếu của quá độ lên CNXH với nội dung tương ứng (thu thập 4 mảnh bản đồ).
-- **Cột trái (4 yếu tố):**
-  1. Quy luật lịch sử
-  2. Xu thế thời đại
-  3. Nguyện vọng nhân dân
-  4. Bảo vệ thành quả cách mạng
-- **Cột phải (Nội dung tương ứng — xáo trộn khi hiển thị):**
-  - **a.** Đáp ứng khát vọng độc lập, ấm no, tự do của đông đảo người dân
-  - **b.** Giữ vững nền độc lập và những thắng lợi cách mạng đã giành được
-  - **c.** Sự vận động khách quan của các hình thái kinh tế - xã hội
-  - **d.** Phù hợp với trào lưu tiến bộ và phát triển chung của thế giới
-- **Đáp án đúng:** `1 – c` | `2 – d` | `3 – a` | `4 – b`
-- **Giải thích:** Bốn mảnh ghép này hợp thành bức tranh đầy đủ về cả cơ sở lý luận lẫn cơ sở thực tiễn giải thích vì sao Việt Nam tất yếu quá độ lên CNXH.
-- **Knowledge Scroll:** Tiết lộ cặp **1 – c (Quy luật lịch sử → Sự vận động khách quan của các hình thái kinh tế - xã hội)**.
+### Câu 9 (Q9) — Multiple Choice — Mảnh bản đồ thứ 4
+- **Thời gian:** 25 giây | **Điểm:** +200 | **Mất mạng khi sai:** Không
+- **Câu hỏi:** Theo Hồ Chí Minh, tiến lên chủ nghĩa xã hội là một quá trình tất yếu, tuân theo những quy luật khách quan, trước hết là những quy luật nào?
+- **Các phương án:**
+  - **A.** Những quy luật trong các quan hệ xã hội.
+  - **B.** Những quy luật trong sản xuất vật chất.
+  - **C.** Những quy luật trong phát triển văn hóa.
+  - **D.** Những quy luật trong phát triển đạo đức.
+- **Đáp án đúng:** **B** (`B. Những quy luật trong sản xuất vật chất.`)
+- **Giải thích:** Giáo trình HCM202, trang 55: Tiến lên CNXH tuân theo những quy luật khách quan, trước hết là những quy luật trong sản xuất vật chất.
+- **Knowledge Scroll:** Loại bỏ phương án **D** (index `3`); gợi ý: *“Nền tảng kinh tế và phương thức sản xuất vật chất giữ vai trò quyết định trước hết.”*
 
-### Câu 10 (Q10) — Boss Question (Đoàn thám hiểm mở cửa bản đồ)
-- **Thời gian:** 30 giây | **Điểm:** +250 | **Mất mạng khi sai:** **Có** (trừ 1 ❤️ nếu sai và không có Shield)
-- **Câu hỏi:** Vì sao cần bảo vệ thành quả cách mạng trong quá trình xây dựng chủ nghĩa xã hội?
-- **Các phương án (MC hoặc trả lời trực tiếp đối chiếu ý chính):**
-  - **A.** Để giữ vững thành quả cách mạng và nền độc lập đã giành được
-  - **B.** Để hạn chế mọi hoạt động giao lưu văn hóa với bên ngoài
-  - **C.** Để duy trì mô hình kinh tế bao cấp vĩnh viễn
-  - **D.** Vì chỉ cần bảo vệ quốc phòng mà không cần phát triển kinh tế
-- **Đáp án đúng:** **A**
-- **Giải thích:** Giữ vững thành quả cách mạng và nền độc lập dân tộc là điều kiện tiên quyết để tiếp tục xây dựng đất nước giàu mạnh theo định hướng XHCN.
-- **Knowledge Scroll:** Loại bỏ phương án **D**; gợi ý: *“Nếu không bảo vệ thành quả cách mạng, nền độc lập vừa giành được sẽ bị đe dọa.”*
+### Câu 10 (Q10) — Boss Question — Mở cửa bản đồ (Multiple Choice)
+- **Thời gian:** 25 giây | **Điểm:** +250 | **Mất mạng khi sai:** **Có** (trừ 1 ❤️ nếu sai và không có Shield)
+- **Câu hỏi:** Điền vào chỗ trống: “Chỉ có chủ nghĩa xã hội mới là nguồn gốc của __________, xóa bỏ những bức tường dài ngăn cản con người yêu đoàn kết, yêu thương nhau.”
+- **Các phương án:**
+  - **A.** Tự do, bình đẳng, bác ái.
+  - **B.** Quyền lợi, quyền lực, quyền hạn.
+  - **C.** Nhân lực, tài lực, trí lực.
+  - **D.** Kinh tế, chính trị, văn hóa.
+- **Đáp án đúng:** **A** (`A. Tự do, bình đẳng, bác ái.`)
+- **Giải thích:** Giáo trình HCM202, trang 55: “Chỉ có chủ nghĩa xã hội mới là nguồn gốc của tự do, bình đẳng, bác ái, xóa bỏ những bức tường dài ngăn cản con người yêu đoàn kết, yêu thương nhau.”
+- **Knowledge Scroll:** Loại bỏ phương án **C** (index `2`); gợi ý: *“Ba giá trị nhân văn cốt lõi gắn với đoàn kết và yêu thương con người.”*
 
 ---
 
 ## PHASE 03 – FOUR PILLARS (Bốn trụ cột xã hội)
-**Chủ đề:** Bốn đặc trưng cơ bản của CNXH theo tư tưởng Hồ Chí Minh.  
-**Cơ chế đặc biệt:** Bốn căn phòng đại diện 4 đặc trưng lần lượt sáng đèn; đủ 4 căn phòng sáng để hoàn thành Phase.
+- **Chủ đề:** Một số đặc trưng cơ bản của xã hội xã hội chủ nghĩa (Giáo trình HCM202, trang 55–57).
+- **Cơ chế đặc biệt:** Thắp sáng đủ 4 căn phòng trụ cột (`Q11` Phòng Chính trị, `Q12` Phòng Kinh tế, `Q13–Q14` Phòng Văn hóa – XH, `Q15` Boss Phòng Chủ thể) và vượt qua Boss `Q15` để hoàn thành Phase 03.
 
-### Câu 11 (Q11) — Multiple Choice (Thường)
+### Câu 11 (Q11) — Multiple Choice (Trọng tâm)
 - **Thời gian:** 20 giây | **Điểm:** +100 | **Mất mạng khi sai:** Không
-- **Câu hỏi:** Về chính trị, xã hội XHCN mà nhân dân ta xây dựng là chế độ gì?
+- **Câu hỏi:** Chế độ dân chủ trong xã hội xã hội chủ nghĩa được thể hiện trước hết như thế nào?
 - **Các phương án:**
-  - **A.** Chế độ do một nhóm lợi ích nhỏ nắm quyền
-  - **B.** Chế độ do nhân dân làm chủ
-  - **C.** Chế độ quân chủ lập hiến
-  - **D.** Chế độ kỹ trị khép kín
-- **Đáp án đúng:** **B**
-- **Giải thích:** Đặc trưng chính trị hàng đầu của CNXH là xây dựng một chế độ dân chủ thực sự, do nhân dân làm chủ.
-- **Knowledge Scroll:** Loại bỏ phương án **C**; gợi ý: *“Quyền lực nhà nước và quyền quyết định thuộc về chính nhân dân.”*
+  - **A.** Xã hội do giai cấp công nhân làm chủ.
+  - **B.** Xã hội do giai cấp nông dân làm chủ.
+  - **C.** Xã hội do nhân dân làm chủ, nhân dân là chủ dưới sự lãnh đạo của Đảng Cộng sản trên nền tảng liên minh công - nông.
+  - **D.** Xã hội do giai cấp thống trị làm chủ.
+- **Đáp án đúng:** **C** (`C. Xã hội do nhân dân làm chủ, nhân dân là chủ dưới sự lãnh đạo của Đảng Cộng sản trên nền tảng liên minh công - nông.`)
+- **Giải thích:** Giáo trình HCM202, trang 55: Đặc trưng chính trị cốt lõi là xã hội do nhân dân làm chủ, nhân dân là chủ dưới sự lãnh đạo của Đảng Cộng sản trên nền tảng liên minh công - nông.
+- **Knowledge Scroll:** Loại bỏ phương án **D** (index `3`); gợi ý: *“Nêu đầy đủ cả quyền làm chủ của nhân dân, vai trò lãnh đạo của Đảng và liên minh công - nông.”*
 
 ### Câu 12 (Q12) — Multiple Choice (Khó)
 - **Thời gian:** 25 giây | **Điểm:** +150 | **Mất mạng khi sai:** Không
-- **Câu hỏi:** Đặc trưng kinh tế của CNXH được trình bày trong bài nhấn mạnh điều gì?
+- **Câu hỏi:** Về kinh tế, xã hội xã hội chủ nghĩa có đặc trưng cơ bản nào?
 - **Các phương án:**
-  - **A.** Chỉ duy trì sản xuất nông nghiệp thủ công truyền thống
-  - **B.** Lực lượng sản xuất phát triển hiện đại và công hữu về tư liệu sản xuất chủ yếu
-  - **C.** Tư nhân hóa toàn bộ mọi tư liệu sản xuất thiết yếu
-  - **D.** Phát triển kinh tế tách rời mục tiêu phục vụ nhân dân
-- **Đáp án đúng:** **B**
-- **Giải thích:** Đặc trưng kinh tế kết hợp giữa nền kinh tế phát triển cao dựa trên lực lượng sản xuất hiện đại và chế độ công hữu về các tư liệu sản xuất chủ yếu.
-- **Knowledge Scroll:** Loại bỏ phương án **A**; gợi ý: *“Có hai vế then chốt: ‘lực lượng sản xuất hiện đại’ và ‘chế độ công hữu’.”*
+  - **A.** Xã hội có nền kinh tế phát triển cao dựa trên chế độ tư hữu về tư liệu sản xuất.
+  - **B.** Xã hội có nền kinh tế phát triển cao dựa trên lực lượng sản xuất hiện đại và chế độ công hữu về tư liệu sản xuất chủ yếu.
+  - **C.** Xã hội có nền kinh tế dựa trên lực lượng sản xuất lạc hậu.
+  - **D.** Xã hội có nền kinh tế dựa trên chế độ sở hữu tư nhân.
+- **Đáp án đúng:** **B** (`B. Xã hội có nền kinh tế phát triển cao dựa trên lực lượng sản xuất hiện đại và chế độ công hữu về tư liệu sản xuất chủ yếu.`)
+- **Giải thích:** Giáo trình HCM202, trang 56: Đặc trưng kinh tế kết hợp lực lượng sản xuất hiện đại với chế độ công hữu về tư liệu sản xuất chủ yếu.
+- **Knowledge Scroll:** Loại bỏ phương án **C** (index `2`); gợi ý: *“Kết hợp hai yếu tố then chốt: lực lượng sản xuất hiện đại và chế độ công hữu.”*
 
-### Câu 13 (Q13) — Multiple Choice (Thường)
+### Câu 13 (Q13) — Multiple Choice (Trọng tâm)
 - **Thời gian:** 25 giây | **Điểm:** +100 | **Mất mạng khi sai:** Không
-- **Câu hỏi:** Đặc trưng văn hóa – xã hội của chủ nghĩa xã hội hướng đến điều gì?
+- **Câu hỏi:** Về văn hóa, đạo đức và các quan hệ xã hội, xã hội xã hội chủ nghĩa có đặc trưng cơ bản nào?
 - **Các phương án:**
-  - **A.** Văn hóa, đạo đức phát triển và quan hệ xã hội công bằng, hợp lý
-  - **B.** Đồng nhất toàn bộ văn hóa dân tộc với thị hiếu bên ngoài
-  - **C.** Đề cao tăng trưởng vật chất, bỏ qua đạo đức xã hội
-  - **D.** Duy trì phân tầng đặc quyền cố định giữa các nhóm dân cư
-- **Đáp án đúng:** **A**
-- **Giải thích:** Xã hội XHCN hướng tới nền văn hóa và đạo đức phát triển cao, bảo đảm các quan hệ xã hội công bằng, hợp lý và tôn trọng con người.
-- **Knowledge Scroll:** Loại bỏ phương án **D**; gợi ý: *“Nhấn mạnh hai trục: ‘văn hóa – đạo đức’ và ‘công bằng, hợp lý’.”*
+  - **A.** Xã hội xã hội chủ nghĩa có trình độ phát triển cao về văn hoá và đạo đức, bảo đảm sự công bằng, hợp lý trong các quan hệ xã hội.
+  - **B.** Chỉ bảo đảm sự phát triển cao về văn hóa.
+  - **C.** Chỉ bảo đảm sự phát triển cao về đạo đức.
+  - **D.** Chỉ bảo đảm sự phát triển của nền kinh tế.
+- **Đáp án đúng:** **A** (`A. Xã hội xã hội chủ nghĩa có trình độ phát triển cao về văn hoá và đạo đức, bảo đảm sự công bằng, hợp lý trong các quan hệ xã hội.`)
+- **Giải thích:** Giáo trình HCM202, trang 56: Xã hội XHCN phát triển cao về cả văn hóa và đạo đức, bảo đảm công bằng, hợp lý trong các quan hệ xã hội.
+- **Knowledge Scroll:** Loại bỏ phương án **D** (index `3`); gợi ý: *“Không chỉ riêng một mặt mà bao gồm đồng thời văn hóa, đạo đức và công bằng, hợp lý trong quan hệ xã hội.”*
 
-### Câu 14 (Q14) — Matching
-- **Thời gian:** 35 giây | **Điểm:** +200 | **Mất mạng khi sai:** Không
-- **Câu hỏi:** Ghép 4 đặc trưng cơ bản của CNXH với 4 lĩnh vực tương ứng.
-- **Cột trái (4 lĩnh vực):**
-  1. Chính trị
-  2. Kinh tế
-  3. Văn hóa – Xã hội
-  4. Chủ thể xây dựng
-- **Cột phải (4 đặc trưng — xáo trộn khi hiển thị):**
-  - **a.** Lực lượng sản xuất phát triển hiện đại, công hữu tư liệu sản xuất chủ yếu
-  - **b.** Nhân dân tự giác, đoàn kết xây dựng dưới sự lãnh đạo của Đảng
-  - **c.** Chế độ dân chủ do nhân dân làm chủ
-  - **d.** Văn hóa, đạo đức phát triển, quan hệ xã hội công bằng, hợp lý
-- **Đáp án đúng:** `1 – c` | `2 – a` | `3 – d` | `4 – b`
-- **Giải thích:** Bốn trụ cột Chính trị – Kinh tế – Văn hóa/Xã hội – Chủ thể xây dựng gắn bó chặt chẽ, tạo thành cấu trúc hoàn chỉnh của xã hội XHCN.
-- **Knowledge Scroll:** Tiết lộ cặp **2 – a (Kinh tế → Lực lượng sản xuất hiện đại & công hữu tư liệu sản xuất chủ yếu)**.
+### Câu 14 (Q14) — Multiple Choice — Nguyên tắc phân phối
+- **Thời gian:** 25 giây | **Điểm:** +200 | **Mất mạng khi sai:** Không
+- **Câu hỏi:** Trong xã hội xã hội chủ nghĩa, ai cũng được hưởng thành quả lao động của mình trên nguyên tắc nào?
+- **Các phương án:**
+  - **A.** Làm nhiều hay làm ít đều hưởng như nhau.
+  - **B.** Làm nhiều thì hưởng ít, làm ít thì hưởng nhiều.
+  - **C.** Làm nhiều thì hưởng nhiều, làm ít thì hưởng ít, không làm thì không hưởng.
+  - **D.** Không làm vẫn được hưởng như người lao động.
+- **Đáp án đúng:** **C** (`C. Làm nhiều thì hưởng nhiều, làm ít thì hưởng ít, không làm thì không hưởng.`)
+- **Giải thích:** Giáo trình HCM202, trang 57: Nguyên tắc phân phối công bằng theo lao động là làm nhiều hưởng nhiều, làm ít hưởng ít, không làm thì không hưởng (trừ người chưa/không còn khả năng lao động).
+- **Knowledge Scroll:** Loại bỏ phương án **B** (index `1`); gợi ý: *“Thành quả hưởng thụ tương xứng trực tiếp với mức độ đóng góp lao động.”*
 
-### Câu 15 (Q15) — Boss Question (Thắp sáng trụ cột thứ 4)
+### Câu 15 (Q15) — Boss Question — Thắp sáng trụ cột thứ 4 (Multiple Choice)
 - **Thời gian:** 20 giây | **Điểm:** +250 | **Mất mạng khi sai:** **Có** (trừ 1 ❤️ nếu sai và không có Shield)
-- **Câu hỏi:** Ai là chủ thể xây dựng chủ nghĩa xã hội dưới sự lãnh đạo của Đảng?
+- **Câu hỏi:** Về chủ thể xây dựng chủ nghĩa xã hội, Hồ Chí Minh xác định như thế nào?
 - **Các phương án:**
-  - **A.** Nhân dân
-  - **B.** Riêng đội ngũ chuyên gia nước ngoài
-  - **C.** Chỉ cơ quan hành chính cấp trung ương
-  - **D.** Các tập đoàn tư nhân đơn lẻ
-- **Đáp án đúng:** **A** (Nhân dân)
-- **Giải thích:** Chủ nghĩa xã hội là công trình tập thể của chính nhân dân lao động tự xây dựng nên dưới sự lãnh đạo của Đảng.
-- **Knowledge Scroll:** Loại bỏ phương án **B**; gợi ý: *“Chủ nghĩa xã hội không do ai ban phát, mà do chính người dân tạo dựng.”*
+  - **A.** Chủ nghĩa xã hội là công trình của giai cấp công nhân.
+  - **B.** Chủ nghĩa xã hội là công trình của giai cấp nông dân.
+  - **C.** Chủ nghĩa xã hội là công trình của đội ngũ cán bộ.
+  - **D.** Chủ nghĩa xã hội là công trình tập thể của nhân dân dưới sự lãnh đạo của Đảng Cộng sản.
+- **Đáp án đúng:** **D** (`D. Chủ nghĩa xã hội là công trình tập thể của nhân dân dưới sự lãnh đạo của Đảng Cộng sản.`)
+- **Giải thích:** Giáo trình HCM202, trang 57: Chủ nghĩa xã hội là công trình tập thể của nhân dân tự xây dựng nên dưới sự lãnh đạo của Đảng Cộng sản.
+- **Knowledge Scroll:** Loại bỏ phương án **C** (index `2`); gợi ý: *“Chủ thể xây dựng là toàn thể nhân dân dưới sự lãnh đạo của Đảng Cộng sản.”*
 
 ---
 
@@ -358,27 +352,37 @@
 ---
 
 ## NGÂN HÀNG CÂU HỎI PHỤ (TIE-BREAKER)
-*Chỉ kích hoạt khi có từ 2 đội trở lên bằng điểm cao nhất sau Câu 25.*
+*Chỉ kích hoạt khi có từ 2 đội trở lên bằng điểm cao nhất sau Câu 25. Không trừ ❤️, không dùng vật phẩm, +100 điểm quyết định cho đội trả lời đúng.*
 
-### Câu phụ 1 (TB-1)
-- **Dạng:** Multiple Choice | **Thời gian:** 20 giây
-- **Câu hỏi:** Trong 4 cụm yếu tố sau, cụm nào nêu đúng đủ 4 lĩnh vực đặc trưng của CNXH ở Phase 03?
-  - **A.** Chính trị – Kinh tế – Văn hóa, xã hội – Chủ thể xây dựng
-  - **B.** Quốc phòng – Ngoại giao – Thương mại – Du lịch
-  - **C.** Nông nghiệp – Công nghiệp – Tài chính – Công nghệ
-  - **D.** Cá nhân – Gia đình – Doanh nghiệp – Thị trường
-- **Đáp án đúng:** **A**
+### Câu phụ 1 (TB-1) — Multiple Choice
+- **Thời gian:** 20 giây | **Điểm:** +100 | **Mất mạng khi sai:** Không
+- **Câu hỏi:** Theo Hồ Chí Minh, chủ nghĩa xã hội là xã hội ở giai đoạn nào của chủ nghĩa cộng sản?
+- **Các phương án:**
+  - **A.** Giai đoạn cuối.
+  - **B.** Giai đoạn cao.
+  - **C.** Giai đoạn đầu.
+  - **D.** Giai đoạn trung gian.
+- **Đáp án đúng:** **C** (`C. Giai đoạn đầu.`)
+- **Giải thích:** Giáo trình HCM202, trang 54: Chủ nghĩa xã hội là giai đoạn đầu của chủ nghĩa cộng sản.
 
-### Câu phụ 2 (TB-2)
-- **Dạng:** Multiple Choice | **Thời gian:** 20 giây
-- **Câu hỏi:** Yếu tố nào KHÔNG phải là một trong bốn rào cản của Boss ở Phase 05?
-  - **A.** Quan liêu
-  - **B.** Lãng phí
-  - **C.** Tinh thần trách nhiệm cộng đồng
-  - **D.** Chủ nghĩa cá nhân
-- **Đáp án đúng:** **C** (Bốn rào cản là: Quan liêu, Tham nhũng, Lãng phí, Chủ nghĩa cá nhân)
+### Câu phụ 2 (TB-2) — Multiple Choice
+- **Thời gian:** 20 giây | **Điểm:** +100 | **Mất mạng khi sai:** Không
+- **Câu hỏi:** Điền vào chỗ trống: “Nhà nước là __________.”
+- **Các phương án:**
+  - **A.** Của dân, do dân và vì Đảng.
+  - **B.** Của Đảng, do dân và vì dân.
+  - **C.** Của dân, do Đảng và vì dân.
+  - **D.** Của dân, do dân và vì dân.
+- **Đáp án đúng:** **D** (`D. Của dân, do dân và vì dân.`)
+- **Giải thích:** Giáo trình HCM202, trang 55: Nhà nước xã hội chủ nghĩa là Nhà nước của dân, do dân và vì dân.
 
-### Câu phụ 3 (TB-3)
-- **Dạng:** Tình huống nhanh (15 giây trả lời)
-- **Câu hỏi:** Nếu dùng một câu ngắn để tóm tắt mục tiêu cao nhất của CNXH theo tư tưởng Hồ Chí Minh, đó là gì?
-- **Hướng trả lời chuẩn:** Không ngừng nâng cao đời sống vật chất và tinh thần của nhân dân (ai cũng có cơm ăn, áo mặc, ai cũng được học hành; dân giàu, nước mạnh).
+### Câu phụ 3 (TB-3) — Multiple Choice
+- **Thời gian:** 20 giây | **Điểm:** +100 | **Mất mạng khi sai:** Không
+- **Câu hỏi:** Nguyên tắc “không làm thì không hưởng” không áp dụng đối với những đối tượng nào?
+- **Các phương án:**
+  - **A.** Những người chưa có khả năng lao động hoặc không còn khả năng lao động.
+  - **B.** Những người có khả năng lao động nhưng không lao động.
+  - **C.** Những người làm ít.
+  - **D.** Những người làm nhiều.
+- **Đáp án đúng:** **A** (`A. Những người chưa có khả năng lao động hoặc không còn khả năng lao động.`)
+- **Giải thích:** Giáo trình HCM202, trang 57: Nguyên tắc “không làm thì không hưởng” không áp dụng đối với trẻ em, người già yếu, người chưa hoặc không còn khả năng lao động.
