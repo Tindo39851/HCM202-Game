@@ -8,6 +8,19 @@ export const DEFAULT_TEAM_COUNT = 4;
 export const INITIAL_LIVES = 3;
 export const SPEED_BONUS_POINTS = 50;
 export const TIEBREAKER_POINTS = 100;
+export const MIN_COUNTDOWN_SECONDS = 5;
+export const MAX_COUNTDOWN_SECONDS = 300;
+export const COUNTDOWN_PRESETS = [15, 20, 30, 45, 60];
+
+/**
+ * Chuẩn hóa số giây đếm ngược trong khoảng hợp lệ [MIN_COUNTDOWN_SECONDS, MAX_COUNTDOWN_SECONDS].
+ */
+export function sanitizeCountdownSeconds(value, fallback = null) {
+  if (value === null || value === undefined || value === '') return fallback;
+  const parsed = Math.round(Number(value));
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(MAX_COUNTDOWN_SECONDS, Math.max(MIN_COUNTDOWN_SECONDS, parsed));
+}
 
 export const GAME_STATUS = {
   MENU: 'MENU',

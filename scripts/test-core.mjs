@@ -4,6 +4,7 @@ import {
   ITEM_KEYS,
   PHASE2_FRAGMENTS,
   TIEBREAKER_POINTS,
+  sanitizeCountdownSeconds,
   sanitizeTeamColor
 } from '../src/config/constants.js';
 import { ENV } from '../src/config/env.js';
@@ -102,10 +103,15 @@ function createMockBus(initialStorage = null) {
   };
 }
 
-// 1. ENV & sanitizeTeamColor
+// 1. ENV & sanitizeTeamColor & sanitizeCountdownSeconds
 assert.ok(ENV.appEnv);
 assert.equal(sanitizeTeamColor('#12abEF'), '#12abEF');
 assert.equal(sanitizeTeamColor('red; background: url(javascript:alert(1))', '#3b82f6'), '#3b82f6');
+assert.equal(sanitizeCountdownSeconds(null, null), null);
+assert.equal(sanitizeCountdownSeconds('', null), null);
+assert.equal(sanitizeCountdownSeconds(2, null), 5);
+assert.equal(sanitizeCountdownSeconds(999, null), 300);
+assert.equal(sanitizeCountdownSeconds(45, null), 45);
 
 // 2. Question Bank completeness: 25 câu (5x5) + 3 Tie-breaker + đúng điểm Q21/Q23
 const allQuestions = getAllQuestions();
@@ -568,8 +574,82 @@ const legacyBus = createMockBus(legacyState);
 const legacyStore = new GameStore({ sync: legacyBus.createSync('legacy-host'), role: 'host' });
 assert.equal(legacyStore.hasSavedProgress(), true);
 assert.equal(legacyStore.getState().phaseProgress[5].bossHp, 100);
+assert.equal(legacyStore.getState().settings.defaultCountdownSeconds, null);
+assert.equal(legacyStore.getState().settings.presentationCountdownSeconds, null);
 assert.equal(computeAwards(legacyStore.getState().teams).length, 4);
 legacyStore.destroy();
+
+// 5g-bis. Chỉnh sửa thời gian countdown (trực tiếp từng câu + cấu hình mặc định + Q25 presentation)
+const timerBus = createMockBus();
+const timerHost = new GameStore({ sync: timerBus.createSync('timer-host'), role: 'game' });
+timerHost.setRole('host');
+const timerGame = new GameStore({ sync: timerBus.createSync('timer-game'), role: 'game' });
+timerGame.setRole('game');
+
+timerHost.setupTeams([{ name: 'T1' }, { name: 'T2' }, { name: 'T3' }]);
+timerHost.loadQuestion(0); // Q1 mặc định 25s
+assert.equal(timerHost.getState().timer.duration, 25);
+
+// Chỉnh trực tiếp lúc chưa chạy -> đồng bộ sang /game
+timerHost.setTimerDuration(45);
+assert.equal(timerHost.getState().timer.duration, 45);
+assert.equal(timerHost.getState().timer.remaining, 45);
+assert.equal(timerGame.getState().timer.duration, 45);
+
+// Chỉnh trực tiếp lúc đang đếm ngược
+timerHost.startTimer();
+timerHost.setTimerDuration(50);
+assert.equal(timerHost.getState().timer.running, true);
+assert.equal(timerHost.getState().timer.duration, 50);
+assert.ok(timerHost.getState().timer.endAt > Date.now() + 45000);
+
+// Điều chỉnh nhanh -5s / +10s và clamp biên
+timerHost.pauseTimer();
+timerHost.setTimerDuration(8);
+timerHost.addTime(-5);
+assert.equal(timerHost.getState().timer.remaining, 3);
+timerHost.addTime(-10);
+assert.equal(timerHost.getState().timer.remaining, 1);
+timerHost.addTime(10);
+assert.equal(timerHost.getState().timer.remaining, 11);
+
+// Sau khi khóa giờ không được chỉnh timer
+timerHost.lockAndGrade();
+timerHost.setTimerDuration(99);
+timerHost.addTime(10);
+assert.equal(timerHost.getState().timer.remaining, 11);
+
+// Cấu hình mặc định chung (40s) + lượt nói Q25 (60s)
+timerHost.loadQuestion(1); // Q2 chưa chạy
+timerHost.updateSettings({ defaultCountdownSeconds: 40, presentationCountdownSeconds: 60 });
+assert.equal(timerHost.getState().timer.duration, 40);
+assert.equal(timerHost.getState().timer.remaining, 40);
+
+timerHost.loadQuestion(2); // Q3 nhận ngay 40s
+assert.equal(timerHost.getState().timer.duration, 40);
+
+timerHost.loadQuestion(24); // Q25 nhận 40s, lượt nói nhận 60s
+assert.equal(timerHost.getState().timer.duration, 40);
+timerHost.startTeamPresentation('team-1');
+assert.equal(timerHost.getState().timer.duration, 60);
+
+// Tie-breaker nhận cấu hình mặc định 40s
+timerHost.state = {
+  ...timerHost.state,
+  teams: timerHost.state.teams.map((t, i) => ({ ...t, score: i < 2 ? 300 : 100 }))
+};
+timerHost.startTiebreaker();
+assert.equal(timerHost.getState().timer.duration, 40);
+
+// Khôi phục mặc định (null)
+timerHost.updateSettings({ defaultCountdownSeconds: null, presentationCountdownSeconds: null });
+assert.equal(timerHost.getState().timer.duration, getTiebreakerQuestions()[0].timeLimit);
+timerHost.loadQuestion(24);
+timerHost.startTeamPresentation('team-1');
+assert.equal(timerHost.getState().timer.duration, 30);
+
+timerHost.destroy();
+timerGame.destroy();
 
 // 5h. Conflict resolution không dùng updatedAt & fallback
 const currentSnap = hostStore.getState();

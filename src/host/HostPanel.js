@@ -1,11 +1,20 @@
 import {
+  COUNTDOWN_PRESETS,
   GAME_STATUS,
   ITEM_DEFINITIONS,
   ITEM_KEYS,
+  MAX_COUNTDOWN_SECONDS,
+  MIN_COUNTDOWN_SECONDS,
   QUESTION_TYPES,
-  RUBRIC_LEVELS
+  RUBRIC_LEVELS,
+  sanitizeCountdownSeconds
 } from '../config/constants.js';
-import { gameStore, getRemainingSeconds } from '../state/GameStore.js';
+import {
+  gameStore,
+  getRemainingSeconds,
+  resolvePresentationDuration,
+  resolveQuestionDuration
+} from '../state/GameStore.js';
 import { evaluatePhaseCompletion } from '../systems/PhaseManager.js';
 import {
   getAllQuestions,
@@ -30,6 +39,11 @@ export class HostPanel {
     this.confirmingOverridePhase = null;
     this.editingTeamNames = false;
     this.draftTeamNames = {};
+    this.editingTimerSettings = false;
+    this.draftDefaultCountdown = '';
+    this.draftPresentationCountdown = '';
+    this.draftTimerSeconds = null;
+    this.draftTimerQuestionKey = '';
     this.lastRenderedKey = '';
     this.renderCount = 0;
     this.timerInterval = null;
@@ -154,7 +168,7 @@ export class HostPanel {
   }
 
   renderIfNeeded(state, force = false) {
-    const key = `${state.revision}:${this.revealSecretToMc}:${this.confirmingReset}:${this.confirmingOverridePhase}:${this.editingTeamNames}`;
+    const key = `${state.revision}:${this.revealSecretToMc}:${this.confirmingReset}:${this.confirmingOverridePhase}:${this.editingTeamNames}:${this.editingTimerSettings}`;
     if (!force && key === this.lastRenderedKey) return;
     this.lastRenderedKey = key;
     this.render(state);
@@ -172,6 +186,11 @@ export class HostPanel {
     const isQuestionPhase =
       state.status === GAME_STATUS.QUESTION || state.status === GAME_STATUS.QUESTION_REVIEW;
     const sec = getRemainingSeconds(state);
+    const questionKey = `${state.status}:${question?.id || ''}:${state.round?.presentingTeamId || ''}`;
+    if (questionKey !== this.draftTimerQuestionKey) {
+      this.draftTimerQuestionKey = questionKey;
+      this.draftTimerSeconds = String(state.timer?.duration || question?.timeLimit || 25);
+    }
     const showTeams = state.teams.length >= 3;
     const phaseEval = evaluatePhaseCompletion(
       state.currentPhase,
@@ -210,6 +229,11 @@ export class HostPanel {
                 ? `<button class="host-btn" data-action="open-game-tab" data-focus-id="top-open-game">Mở màn chiếu /game</button>`
                 : `<button class="host-btn" data-action="close-drawer" data-focus-id="top-close-drawer">Đóng (H)</button>`
             }
+            <button class="host-btn" data-action="toggle-timer-settings" data-focus-id="top-timer-settings">${
+              state.settings?.defaultCountdownSeconds
+                ? `⏱ Thời gian (${state.settings.defaultCountdownSeconds}s)`
+                : '⏱ Thời gian'
+            }</button>
             <button class="host-btn" data-action="toggle-rename-teams" data-focus-id="top-rename" ${showTeams ? '' : 'disabled'}>${this.editingTeamNames ? 'Đóng đổi tên' : 'Đổi tên đội'}</button>
             <button class="host-btn" data-action="go-setup" data-focus-id="top-setup">Thiết lập ván</button>
             <button class="host-btn" data-action="go-map" data-focus-id="top-map">World Map</button>
@@ -262,6 +286,12 @@ export class HostPanel {
             : ''
         }
 
+        ${
+          this.editingTimerSettings
+            ? this.renderTimerSettingsCard(state)
+            : ''
+        }
+
         ${devToolsHtml}
 
         <div class="host-grid">
@@ -307,15 +337,9 @@ export class HostPanel {
 
     if (isTiebreaker && question) {
       const tbLocked = state.tiebreaker.lockedSubmissions;
+      const defaultTbSec = resolveQuestionDuration(question, state.settings);
       return `
-        <div class="control-row">
-          <span class="host-timer-readout" data-host-timer>${sec}s</span>
-          ${
-            !state.timer.running && !tbLocked
-              ? `<button class="host-btn primary" data-action="${state.timer.paused ? 'resume-timer' : 'start-timer'}" data-focus-id="timer-go">${state.timer.paused ? '▶ Tiếp tục' : '▶ Bắt đầu đếm giờ'}</button>`
-              : `<button class="host-btn warning" data-action="pause-timer" data-focus-id="timer-pause" ${state.timer.running ? '' : 'disabled'}>⏸ Tạm dừng</button>`
-          }
-        </div>
+        ${this.renderTimerControlsBar(state, sec, tbLocked, defaultTbSec)}
         <div class="control-row">
           <button class="host-btn success" data-action="lock-grade-tb" data-focus-id="lock-tb" ${tbLocked ? 'disabled' : ''}>✔ Khóa giờ & Chấm Tie-breaker</button>
           <button class="host-btn primary" data-action="next-tb" data-focus-id="next-tb" ${tbLocked ? '' : 'disabled'}>➡ Tiếp tục / Công bố Vô địch</button>
@@ -399,20 +423,17 @@ export class HostPanel {
       `;
     }
 
+    const locked = state.round.lockedSubmissions;
+    const defaultQSec = state.round.presentingTeamId
+      ? resolvePresentationDuration(question, state.settings)
+      : resolveQuestionDuration(question, state.settings);
+
     return `
-      <div class="control-row">
-        <span class="host-timer-readout" data-host-timer>${sec}s</span>
-        ${
-          !state.timer.running && !state.round.lockedSubmissions
-            ? `<button class="host-btn primary" data-action="${state.timer.paused ? 'resume-timer' : 'start-timer'}" data-focus-id="timer-go">${state.timer.paused ? '▶ Tiếp tục' : '▶ Bắt đầu đếm giờ'}</button>`
-            : `<button class="host-btn warning" data-action="pause-timer" data-focus-id="timer-pause" ${state.timer.running ? '' : 'disabled'}>⏸ Tạm dừng</button>`
-        }
-        <button class="host-btn" data-action="add-10s" data-focus-id="timer-add10" ${state.round.lockedSubmissions ? 'disabled' : ''}>+10 giây</button>
-      </div>
+      ${this.renderTimerControlsBar(state, sec, locked, defaultQSec)}
 
       <div class="control-row">
-        <button class="host-btn success" data-action="lock-grade" data-focus-id="lock-grade" ${state.round.lockedSubmissions ? 'disabled' : ''}>✔ Khóa giờ & Công bố đáp án</button>
-        <button class="host-btn primary" data-action="next-question" data-focus-id="next-q" ${state.round.lockedSubmissions ? '' : 'disabled'}>➡ ${question.orderInPhase === 5 ? `Tổng kết Phase 0${question.phase}` : 'Câu tiếp theo'}</button>
+        <button class="host-btn success" data-action="lock-grade" data-focus-id="lock-grade" ${locked ? 'disabled' : ''}>✔ Khóa giờ & Công bố đáp án</button>
+        <button class="host-btn primary" data-action="next-question" data-focus-id="next-q" ${locked ? '' : 'disabled'}>➡ ${question.orderInPhase === 5 ? `Tổng kết Phase 0${question.phase}` : 'Câu tiếp theo'}</button>
       </div>
 
       ${
@@ -541,13 +562,16 @@ export class HostPanel {
           </div>
           ${
             isQ25
-              ? `
+              ? (() => {
+                  const presSec = resolvePresentationDuration(question, state.settings);
+                  return `
             <div class="control-row">
               <button class="host-btn ${isPresenting ? 'selected' : ''}" data-action="start-presentation" data-team-id="${team.id}" data-focus-id="present-${team.id}" ${locked ? 'disabled' : ''}>
-                🎤 ${isPresenting ? 'Đang trình bày 30s…' : hasPresented ? 'Chạy lại 30s (✓ Đã nói)' : 'Bật lượt nói 30s'}
+                🎤 ${isPresenting ? `Đang trình bày ${presSec}s…` : hasPresented ? `Chạy lại ${presSec}s (✓ Đã nói)` : `Bật lượt nói ${presSec}s`}
               </button>
             </div>
-          `
+          `;
+                })()
               : ''
           }
           <div class="item-btn-group">
@@ -573,6 +597,90 @@ export class HostPanel {
         `
             : ''
         }
+      </div>
+    `;
+  }
+
+  renderTimerSettingsCard(state) {
+    const activeDefault = state.settings?.defaultCountdownSeconds ?? null;
+    const presetButtons = [
+      `<button class="host-btn ${this.draftDefaultCountdown === '' ? 'selected' : ''}" data-action="preset-default-countdown" data-seconds="" data-focus-id="preset-default-auto">Theo từng câu</button>`,
+      ...COUNTDOWN_PRESETS.map(
+        (s) =>
+          `<button class="host-btn ${Number(this.draftDefaultCountdown) === s ? 'selected' : ''}" data-action="preset-default-countdown" data-seconds="${s}" data-focus-id="preset-default-${s}">${s}s</button>`
+      )
+    ].join('');
+
+    return `
+      <div class="host-card">
+        <h2>⏱ Cấu hình thời gian đếm ngược (${MIN_COUNTDOWN_SECONDS}–${MAX_COUNTDOWN_SECONDS} giây)</h2>
+        <div class="timer-settings-grid">
+          <div class="timer-setting-field">
+            <label>Mặc định cho mọi câu hỏi (hiện tại: <strong>${activeDefault ? `${activeDefault}s` : 'Theo từng câu (15–35s)'}</strong>):</label>
+            <div class="timer-preset-row">${presetButtons}</div>
+            <input
+              type="number"
+              min="${MIN_COUNTDOWN_SECONDS}"
+              max="${MAX_COUNTDOWN_SECONDS}"
+              step="1"
+              placeholder="Để trống = theo từng câu"
+              data-timer-setting="default"
+              data-focus-id="setting-default-countdown"
+              value="${escapeHtml(this.draftDefaultCountdown)}"
+            />
+          </div>
+          <div class="timer-setting-field">
+            <label>Thời gian lượt nói riêng Q25 (mặc định 30s):</label>
+            <input
+              type="number"
+              min="${MIN_COUNTDOWN_SECONDS}"
+              max="${MAX_COUNTDOWN_SECONDS}"
+              step="1"
+              placeholder="Mặc định 30s"
+              data-timer-setting="presentation"
+              data-focus-id="setting-pres-countdown"
+              value="${escapeHtml(this.draftPresentationCountdown)}"
+            />
+          </div>
+        </div>
+        <div class="control-row">
+          <button class="host-btn success" data-action="save-timer-settings" data-focus-id="save-timer-settings">💾 Lưu cài đặt thời gian</button>
+          <button class="host-btn warning" data-action="reset-timer-settings" data-focus-id="reset-timer-settings">↺ Khôi phục mặc định</button>
+          <button class="host-btn" data-action="cancel-timer-settings" data-focus-id="cancel-timer-settings">Đóng</button>
+        </div>
+      </div>
+    `;
+  }
+
+  renderTimerControlsBar(state, sec, locked, defaultSec) {
+    const draftVal = this.draftTimerSeconds ?? String(state.timer?.duration || defaultSec);
+    return `
+      <div class="control-row">
+        <span class="host-timer-readout" data-host-timer>${sec}s</span>
+        ${
+          !state.timer.running && !locked
+            ? `<button class="host-btn primary" data-action="${state.timer.paused ? 'resume-timer' : 'start-timer'}" data-focus-id="timer-go">${state.timer.paused ? '▶ Tiếp tục' : '▶ Bắt đầu đếm giờ'}</button>`
+            : `<button class="host-btn warning" data-action="pause-timer" data-focus-id="timer-pause" ${state.timer.running ? '' : 'disabled'}>⏸ Tạm dừng</button>`
+        }
+        <button class="host-btn" data-action="adjust-time" data-delta="-5" data-focus-id="timer-sub5" ${locked ? 'disabled' : ''}>-5s</button>
+        <button class="host-btn" data-action="adjust-time" data-delta="5" data-focus-id="timer-add5" ${locked ? 'disabled' : ''}>+5s</button>
+        <button class="host-btn" data-action="adjust-time" data-delta="10" data-focus-id="timer-add10" ${locked ? 'disabled' : ''}>+10s</button>
+      </div>
+      <div class="host-timer-editor">
+        <span>Chỉnh giây:</span>
+        <input
+          type="number"
+          class="host-timer-input"
+          min="${MIN_COUNTDOWN_SECONDS}"
+          max="${MAX_COUNTDOWN_SECONDS}"
+          step="1"
+          data-timer-input
+          data-focus-id="timer-custom-input"
+          value="${escapeHtml(draftVal)}"
+          ${locked ? 'disabled' : ''}
+        />
+        <button class="host-btn" data-action="set-timer-custom" data-focus-id="timer-apply-custom" ${locked ? 'disabled' : ''}>Áp dụng</button>
+        <button class="host-btn" data-action="reset-timer-default" data-default-sec="${defaultSec}" data-focus-id="timer-reset-default" ${locked ? 'disabled' : ''}>Mặc định (${defaultSec}s)</button>
       </div>
     `;
   }
@@ -623,6 +731,34 @@ export class HostPanel {
       input.addEventListener('input', () => {
         const teamId = input.getAttribute('data-rename-id');
         this.draftTeamNames[teamId] = input.value;
+      });
+    });
+
+    const timerInput = this.container.querySelector('[data-timer-input]');
+    if (timerInput) {
+      timerInput.addEventListener('input', () => {
+        this.draftTimerSeconds = timerInput.value;
+      });
+      timerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const sec = sanitizeCountdownSeconds(timerInput.value, null);
+          if (sec !== null) {
+            this.draftTimerSeconds = String(sec);
+            gameStore.setTimerDuration(sec);
+          }
+        }
+      });
+    }
+
+    this.container.querySelectorAll('[data-timer-setting]').forEach((input) => {
+      input.addEventListener('input', () => {
+        const kind = input.getAttribute('data-timer-setting');
+        if (kind === 'default') {
+          this.draftDefaultCountdown = input.value;
+        } else if (kind === 'presentation') {
+          this.draftPresentationCountdown = input.value;
+        }
       });
     });
 
@@ -684,6 +820,72 @@ export class HostPanel {
           case 'add-10s':
             gameStore.addTime(10);
             break;
+          case 'adjust-time': {
+            const delta = Number(el.getAttribute('data-delta'));
+            gameStore.addTime(delta);
+            break;
+          }
+          case 'set-timer-custom': {
+            const input = this.container.querySelector('[data-timer-input]');
+            const sec = sanitizeCountdownSeconds(input ? input.value : this.draftTimerSeconds, null);
+            if (sec !== null) {
+              this.draftTimerSeconds = String(sec);
+              gameStore.setTimerDuration(sec);
+            }
+            break;
+          }
+          case 'reset-timer-default': {
+            const defSec = sanitizeCountdownSeconds(el.getAttribute('data-default-sec'), null);
+            if (defSec !== null) {
+              this.draftTimerSeconds = String(defSec);
+              gameStore.setTimerDuration(defSec);
+            }
+            break;
+          }
+          case 'toggle-timer-settings':
+            this.editingTimerSettings = !this.editingTimerSettings;
+            if (this.editingTimerSettings) {
+              this.draftDefaultCountdown = state.settings?.defaultCountdownSeconds
+                ? String(state.settings.defaultCountdownSeconds)
+                : '';
+              this.draftPresentationCountdown = state.settings?.presentationCountdownSeconds
+                ? String(state.settings.presentationCountdownSeconds)
+                : '';
+            }
+            this.renderIfNeeded(gameStore.getState(), true);
+            break;
+          case 'cancel-timer-settings':
+            this.editingTimerSettings = false;
+            this.renderIfNeeded(gameStore.getState(), true);
+            break;
+          case 'preset-default-countdown':
+            this.draftDefaultCountdown = el.getAttribute('data-seconds') || '';
+            this.renderIfNeeded(gameStore.getState(), true);
+            break;
+          case 'save-timer-settings': {
+            const defVal = sanitizeCountdownSeconds(this.draftDefaultCountdown, null);
+            const presVal = sanitizeCountdownSeconds(this.draftPresentationCountdown, null);
+            this.editingTimerSettings = false;
+            gameStore.updateSettings({
+              defaultCountdownSeconds: defVal,
+              presentationCountdownSeconds: presVal
+            });
+            const latest = gameStore.getState();
+            this.draftTimerSeconds = String(latest.timer?.duration || 25);
+            break;
+          }
+          case 'reset-timer-settings': {
+            this.draftDefaultCountdown = '';
+            this.draftPresentationCountdown = '';
+            this.editingTimerSettings = false;
+            gameStore.updateSettings({
+              defaultCountdownSeconds: null,
+              presentationCountdownSeconds: null
+            });
+            const latest = gameStore.getState();
+            this.draftTimerSeconds = String(latest.timer?.duration || 25);
+            break;
+          }
           case 'start-presentation': {
             const teamId = el.getAttribute('data-team-id');
             gameStore.startTeamPresentation(teamId);

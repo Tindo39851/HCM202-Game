@@ -254,3 +254,55 @@
   outline: none;
   font-size: 13px;
 }
+
+.host-timer-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  background: #110f1f;
+  border: 1px solid #453d73;
+  padding: 6px 10px;
+}
+
+.host-timer-input {
+  width: 78px;
+  padding: 5px 8px;
+  background: #0b0914;
+  color: var(--gold-bright);
+  border: 1px solid #6b61a6;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.timer-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.timer-setting-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #100e1c;
+  border: 1px solid #494178;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.timer-setting-field input {
+  padding: 6px 10px;
+  background: #0b0914;
+  color: var(--parchment);
+  border: 1px solid #59508f;
+  font-size: 13px;
+}
+
+.timer-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

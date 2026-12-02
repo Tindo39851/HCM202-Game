@@ -740,6 +740,65 @@
   accent-color: var(--gold-bright);
 }
 
+.settings-timer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(14, 12, 26, 0.72);
+  border: 1px solid #473f78;
+}
+
+.settings-timer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.settings-timer-head strong {
+  color: var(--gold-bright);
+}
+
+.settings-timer-presets,
+.settings-timer-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.settings-timer-inputs label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.settings-number-input {
+  width: 78px;
+  padding: 4px 8px;
+  background: #0d0b18;
+  color: var(--parchment);
+  border: 1px solid #6b61a6;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.rpg-btn.settings-mini-btn {
+  padding: 5px 10px;
+  font-size: 12px;
+  border-width: 2px;
+}
+
+.rpg-btn.settings-mini-btn.active {
+  color: var(--bg-void);
+  background: linear-gradient(180deg, #ffe07a 0%, var(--gold-bright) 100%);
+  border-color: #fff3c4;
+}
+
 /* Phase Complete / Result */
 .summary-screen {
   flex: 1;

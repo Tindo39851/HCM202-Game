@@ -3,9 +3,12 @@ import {
   DEFAULT_TEAM_COUNT,
   GAME_STATUS,
   ITEM_KEYS,
+  MAX_COUNTDOWN_SECONDS,
+  MIN_COUNTDOWN_SECONDS,
   MIN_TEAMS,
   SCHEMA_VERSION,
-  TIEBREAKER_POINTS
+  TIEBREAKER_POINTS,
+  sanitizeCountdownSeconds
 } from '../config/constants.js';
 import {
   applyQuestionOutcomeToPhaseProgress,
@@ -73,8 +76,25 @@ function makeSessionId(epoch) {
   return `session-${epoch}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/**
+ * Xác định số giây đếm ngược cho câu hỏi hoặc tie-breaker (ưu tiên cấu hình chung nếu có).
+ */
+export function resolveQuestionDuration(question, settings) {
+  const custom = sanitizeCountdownSeconds(settings?.defaultCountdownSeconds, null);
+  return custom ?? (question?.timeLimit || 25);
+}
+
+/**
+ * Xác định số giây lượt trình bày riêng cho câu Q25 (mặc định 30s).
+ */
+export function resolvePresentationDuration(question, settings) {
+  const custom = sanitizeCountdownSeconds(settings?.presentationCountdownSeconds, null);
+  return custom ?? (question?.presentationTimeLimit || 30);
+}
+
 function createDefaultState(sessionEpoch = 1, role = 'game', tabId = 'local') {
   const firstQ = getQuestionByIndex(0);
+  const initialDuration = resolveQuestionDuration(firstQ, null);
   return {
     schemaVersion: SCHEMA_VERSION,
     sessionEpoch,
@@ -93,8 +113,8 @@ function createDefaultState(sessionEpoch = 1, role = 'game', tabId = 'local') {
     phaseOverrides: {},
     awardedQuestionTeams: {},
     timer: {
-      duration: firstQ ? firstQ.timeLimit : 25,
-      remaining: firstQ ? firstQ.timeLimit : 25,
+      duration: initialDuration,
+      remaining: initialDuration,
       running: false,
       paused: false,
       endAt: null
@@ -105,7 +125,9 @@ function createDefaultState(sessionEpoch = 1, role = 'game', tabId = 'local') {
     settings: {
       bgmVolume: 0.4,
       sfxVolume: 0.7,
-      muted: false
+      muted: false,
+      defaultCountdownSeconds: null,
+      presentationCountdownSeconds: null
     }
   };
 }
@@ -160,7 +182,12 @@ function normalizeLoadedState(raw, fallbackRole, fallbackTabId) {
     },
     settings: {
       ...base.settings,
-      ...(raw.settings || {})
+      ...(raw.settings || {}),
+      defaultCountdownSeconds: sanitizeCountdownSeconds(raw.settings?.defaultCountdownSeconds, null),
+      presentationCountdownSeconds: sanitizeCountdownSeconds(
+        raw.settings?.presentationCountdownSeconds,
+        null
+      )
     }
   };
 }
@@ -516,6 +543,9 @@ export class GameStore {
       case 'ADD_TIME':
         this.applyAddTime(payload.seconds, commandId);
         break;
+      case 'SET_TIMER_DURATION':
+        this.applySetTimerDuration(payload.seconds, commandId);
+        break;
       case 'TIME_UP':
         this.applyTimeUp(commandId);
         break;
@@ -629,6 +659,10 @@ export class GameStore {
     this.dispatchAction('ADD_TIME', { seconds });
   }
 
+  setTimerDuration(seconds) {
+    this.dispatchAction('SET_TIMER_DURATION', { seconds });
+  }
+
   timeUp() {
     this.dispatchAction('TIME_UP');
   }
@@ -737,6 +771,7 @@ export class GameStore {
   applySetupTeams(teamConfigs, commandId) {
     const teams = createTeams(teamConfigs);
     const firstQ = getQuestionByIndex(0);
+    const initialDuration = resolveQuestionDuration(firstQ, this.state.settings);
     const nextEpoch = (Number(this.state.sessionEpoch) || 1) + 1;
     const fresh = createDefaultState(nextEpoch, this.role, this.sync.tabId);
 
@@ -752,8 +787,8 @@ export class GameStore {
         currentQuestionIndex: 0,
         unlockedPhase: 1,
         timer: {
-          duration: firstQ ? firstQ.timeLimit : 25,
-          remaining: firstQ ? firstQ.timeLimit : 25,
+          duration: initialDuration,
+          remaining: initialDuration,
           running: false,
           paused: false,
           endAt: null
@@ -857,6 +892,7 @@ export class GameStore {
     const question = getQuestionByIndex(questionIndex);
     if (!question) return;
     const nextUnlocked = Math.max(this.state.unlockedPhase, question.phase);
+    const duration = resolveQuestionDuration(question, this.state.settings);
     this.commit(
       {
         ...this.state,
@@ -865,8 +901,8 @@ export class GameStore {
         currentQuestionIndex: questionIndex,
         unlockedPhase: nextUnlocked,
         timer: {
-          duration: question.timeLimit,
-          remaining: question.timeLimit,
+          duration,
+          remaining: duration,
           running: false,
           paused: false,
           endAt: null
@@ -951,18 +987,79 @@ export class GameStore {
   }
 
   applyAddTime(seconds, commandId) {
-    const addSec = Number(seconds) || 0;
-    if (addSec <= 0) return;
+    const isQuestion =
+      this.state.status === GAME_STATUS.QUESTION && !this.state.round.lockedSubmissions;
+    const isTb =
+      this.state.status === GAME_STATUS.TIE_BREAKER && !this.state.tiebreaker.lockedSubmissions;
+    if (!isQuestion && !isTb) return;
+    const delta = Math.round(Number(seconds));
+    if (!Number.isFinite(delta) || delta === 0) return;
+
     const timer = this.state.timer;
     if (timer.running && timer.endAt) {
+      const curRem = getRemainingSeconds(this.state);
+      const nextRem = Math.min(MAX_COUNTDOWN_SECONDS, Math.max(1, curRem + delta));
+      const nextDuration = Math.min(
+        MAX_COUNTDOWN_SECONDS,
+        Math.max(nextRem, (Number(timer.duration) || nextRem) + delta)
+      );
       this.commit(
         {
           ...this.state,
           round: { ...this.state.round, timeUpEmitted: false },
           timer: {
             ...timer,
-            duration: timer.duration + addSec,
-            endAt: timer.endAt + addSec * 1000
+            duration: nextDuration,
+            remaining: nextRem,
+            endAt: Date.now() + nextRem * 1000
+          }
+        },
+        { commandId }
+      );
+    } else {
+      const curRem = Number(timer.remaining) || 0;
+      const nextRem = Math.min(MAX_COUNTDOWN_SECONDS, Math.max(1, curRem + delta));
+      const nextDuration = Math.min(
+        MAX_COUNTDOWN_SECONDS,
+        Math.max(nextRem, (Number(timer.duration) || nextRem) + delta)
+      );
+      this.commit(
+        {
+          ...this.state,
+          round: { ...this.state.round, timeUpEmitted: false },
+          timer: {
+            ...timer,
+            duration: nextDuration,
+            remaining: nextRem
+          }
+        },
+        { commandId }
+      );
+    }
+  }
+
+  applySetTimerDuration(seconds, commandId) {
+    const isQuestion =
+      this.state.status === GAME_STATUS.QUESTION && !this.state.round.lockedSubmissions;
+    const isTb =
+      this.state.status === GAME_STATUS.TIE_BREAKER && !this.state.tiebreaker.lockedSubmissions;
+    if (!isQuestion && !isTb) return;
+
+    const nextSec = sanitizeCountdownSeconds(seconds, null);
+    if (nextSec === null) return;
+
+    if (this.state.timer.running) {
+      this.commit(
+        {
+          ...this.state,
+          round: { ...this.state.round, timeUpEmitted: false },
+          timer: {
+            ...this.state.timer,
+            duration: nextSec,
+            remaining: nextSec,
+            running: true,
+            paused: false,
+            endAt: Date.now() + nextSec * 1000
           }
         },
         { commandId }
@@ -973,9 +1070,12 @@ export class GameStore {
           ...this.state,
           round: { ...this.state.round, timeUpEmitted: false },
           timer: {
-            ...timer,
-            duration: timer.duration + addSec,
-            remaining: timer.remaining + addSec
+            ...this.state.timer,
+            duration: nextSec,
+            remaining: nextSec,
+            running: false,
+            paused: false,
+            endAt: null
           }
         },
         { commandId }
@@ -1018,7 +1118,7 @@ export class GameStore {
     const teamExists = this.state.teams.some((t) => t.id === teamId);
     if (!teamExists) return;
 
-    const duration = question.presentationTimeLimit;
+    const duration = resolvePresentationDuration(question, this.state.settings);
     const presented = new Set(this.state.round.presentedTeamIds || []);
     presented.add(teamId);
 
@@ -1307,14 +1407,15 @@ export class GameStore {
     const tbFirst = getTiebreakerByIndex(0);
     if (!tbFirst) return;
     const tiedIds = getTopTiedTeams(this.state.teams).map((t) => t.id);
+    const duration = resolveQuestionDuration(tbFirst, this.state.settings);
 
     this.commit(
       {
         ...this.state,
         status: GAME_STATUS.TIE_BREAKER,
         timer: {
-          duration: tbFirst.timeLimit,
-          remaining: tbFirst.timeLimit,
+          duration,
+          remaining: duration,
           running: false,
           paused: false,
           endAt: null
@@ -1446,12 +1547,13 @@ export class GameStore {
 
     if (nextTb) {
       const tiedIds = getTopTiedTeams(this.state.teams).map((t) => t.id);
+      const duration = resolveQuestionDuration(nextTb, this.state.settings);
       this.commit(
         {
           ...this.state,
           timer: {
-            duration: nextTb.timeLimit,
-            remaining: nextTb.timeLimit,
+            duration,
+            remaining: duration,
             running: false,
             paused: false,
             endAt: null
@@ -1522,13 +1624,76 @@ export class GameStore {
   }
 
   applyUpdateSettings(partial, commandId) {
+    const safePartial = { ...(partial || {}) };
+    const hasDefaultOverride = Object.prototype.hasOwnProperty.call(
+      safePartial,
+      'defaultCountdownSeconds'
+    );
+    const hasPresOverride = Object.prototype.hasOwnProperty.call(
+      safePartial,
+      'presentationCountdownSeconds'
+    );
+
+    if (hasDefaultOverride) {
+      safePartial.defaultCountdownSeconds = sanitizeCountdownSeconds(
+        safePartial.defaultCountdownSeconds,
+        null
+      );
+    }
+    if (hasPresOverride) {
+      safePartial.presentationCountdownSeconds = sanitizeCountdownSeconds(
+        safePartial.presentationCountdownSeconds,
+        null
+      );
+    }
+
+    const nextSettings = {
+      ...this.state.settings,
+      ...safePartial
+    };
+
+    let nextTimer = this.state.timer;
+    const isUnstartedTimer =
+      !this.state.timer.running &&
+      !this.state.timer.paused &&
+      this.state.timer.remaining === this.state.timer.duration;
+
+    if (hasDefaultOverride && isUnstartedTimer) {
+      if (
+        this.state.status === GAME_STATUS.QUESTION &&
+        !this.state.round.lockedSubmissions &&
+        !this.state.round.presentingTeamId
+      ) {
+        const q = getQuestionByIndex(this.state.currentQuestionIndex);
+        if (q) {
+          const resolved = resolveQuestionDuration(q, nextSettings);
+          nextTimer = {
+            ...this.state.timer,
+            duration: resolved,
+            remaining: resolved
+          };
+        }
+      } else if (
+        this.state.status === GAME_STATUS.TIE_BREAKER &&
+        !this.state.tiebreaker.lockedSubmissions
+      ) {
+        const tb = getTiebreakerByIndex(this.state.tiebreaker.currentIndex);
+        if (tb) {
+          const resolved = resolveQuestionDuration(tb, nextSettings);
+          nextTimer = {
+            ...this.state.timer,
+            duration: resolved,
+            remaining: resolved
+          };
+        }
+      }
+    }
+
     this.commit(
       {
         ...this.state,
-        settings: {
-          ...this.state.settings,
-          ...partial
-        }
+        settings: nextSettings,
+        timer: nextTimer
       },
       { commandId }
     );

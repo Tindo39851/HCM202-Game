@@ -7,7 +7,10 @@ import {
   QUESTION_TYPES
 } from '../config/constants.js';
 import { PHASES } from '../data/phases.js';
-import { getRemainingSeconds } from '../state/GameStore.js';
+import {
+  getRemainingSeconds,
+  resolvePresentationDuration
+} from '../state/GameStore.js';
 import {
   getQuestionByIndex,
   getQuestionsByPhase,
@@ -54,6 +57,9 @@ export function renderQuestionView(root, state) {
   const presentingTeam = state.round.presentingTeamId
     ? state.teams.find((t) => t.id === state.round.presentingTeamId)
     : null;
+  const activePresSec = presentingTeam
+    ? state.timer.duration || resolvePresentationDuration(question, state.settings)
+    : resolvePresentationDuration(question, state.settings);
 
   root.innerHTML = `
     <div class="challenge-layout">
@@ -149,7 +155,7 @@ export function renderQuestionView(root, state) {
 
           ${
             presentingTeam
-              ? `<div class="presenting-banner">🎤 ĐANG TRÌNH BÀY (30s): <strong style="color:${escapeHtml(presentingTeam.color)};">${escapeHtml(presentingTeam.name)}</strong></div>`
+              ? `<div class="presenting-banner">🎤 ĐANG TRÌNH BÀY (${activePresSec}s): <strong style="color:${escapeHtml(presentingTeam.color)};">${escapeHtml(presentingTeam.name)}</strong></div>`
               : ''
           }
 
@@ -174,7 +180,7 @@ export function renderQuestionView(root, state) {
 
         <div class="right-sidebar">
           <div class="rpg-panel timer-card">
-            <div class="timer-label">${presentingTeam ? 'LƯỢT NÓI (30s)' : 'THỜI GIAN'}</div>
+            <div class="timer-label">${presentingTeam ? `LƯỢT NÓI (${activePresSec}s)` : 'THỜI GIAN'}</div>
             <div class="timer-value ${sec <= 5 && state.timer.running ? 'urgent' : ''}" data-game-timer>${sec}s</div>
             <span class="timer-status-pill">
               ${
@@ -379,8 +385,10 @@ function getGuideMessage(question, state, revealed, presentingTeam) {
   if (revealed) {
     return 'Xem kỹ giải thích trước khi MC bấm chuyển câu tiếp theo nhé!';
   }
+  const presSec = resolvePresentationDuration(question, state.settings);
   if (presentingTeam) {
-    return `Đang trong lượt trình bày 30s của ${presentingTeam.name}.`;
+    const activeSec = state.timer?.duration || presSec;
+    return `Đang trong lượt trình bày ${activeSec}s của ${presentingTeam.name}.`;
   }
   if (question.type === QUESTION_TYPES.FILL_BLANK && !state.round.showFillBlankChoices) {
     return 'Các đội viết cụm từ còn thiếu lên bảng nhỏ nhé!';
@@ -389,7 +397,7 @@ function getGuideMessage(question, state, revealed, presentingTeam) {
     return 'Sắp xếp 6 thẻ từ bước đầu tiên đến bước cuối cùng!';
   }
   if (question.type === QUESTION_TYPES.BOSS_OPEN) {
-    return 'Mỗi đội chuẩn bị câu trả lời cụ thể và trình bày tối đa 30s!';
+    return `Mỗi đội chuẩn bị câu trả lời cụ thể và trình bày tối đa ${presSec}s!`;
   }
   return 'Các đội thảo luận và giơ bảng đáp án khi MC khóa giờ nhé!';
 }

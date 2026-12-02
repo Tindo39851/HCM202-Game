@@ -1,4 +1,10 @@
 import { audioEngine } from '../audio/AudioEngine.js';
+import {
+  COUNTDOWN_PRESETS,
+  MAX_COUNTDOWN_SECONDS,
+  MIN_COUNTDOWN_SECONDS,
+  sanitizeCountdownSeconds
+} from '../config/constants.js';
 import { gameStore } from '../state/GameStore.js';
 
 /**
@@ -91,6 +97,37 @@ export function renderMainMenu(
     audioEngine.unlock();
     audioEngine.playSfx('correct');
   });
+
+  const applyCustomCountdown = () => {
+    const defInput = root.querySelector('[data-setting="default-countdown"]');
+    const presInput = root.querySelector('[data-setting="presentation-countdown"]');
+    gameStore.updateSettings({
+      defaultCountdownSeconds: sanitizeCountdownSeconds(defInput?.value, null),
+      presentationCountdownSeconds: sanitizeCountdownSeconds(presInput?.value, null)
+    });
+  };
+
+  root.querySelectorAll('[data-setting-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const raw = btn.getAttribute('data-setting-preset');
+      const nextDef = raw === '' ? null : sanitizeCountdownSeconds(raw, null);
+      gameStore.updateSettings({ defaultCountdownSeconds: nextDef });
+    });
+  });
+  root.querySelector('[data-setting="apply-countdown"]')?.addEventListener('click', applyCustomCountdown);
+  root.querySelector('[data-setting="default-countdown"]')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyCustomCountdown();
+    }
+  });
+  root.querySelector('[data-setting="presentation-countdown"]')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyCustomCountdown();
+    }
+  });
+
   root.querySelector('[data-setting="ask-reset"]')?.addEventListener('click', () => {
     setConfirmReset(true);
   });
@@ -127,6 +164,8 @@ function renderHowToPlayModal() {
 function renderSettingsModal(state, confirmReset) {
   const bgmPct = Math.round((state.settings?.bgmVolume ?? 0.4) * 100);
   const sfxPct = Math.round((state.settings?.sfxVolume ?? 0.7) * 100);
+  const defSec = state.settings?.defaultCountdownSeconds ?? null;
+  const presSec = state.settings?.presentationCountdownSeconds ?? null;
 
   return `
     <div class="modal-backdrop">
@@ -147,6 +186,30 @@ function renderSettingsModal(state, confirmReset) {
           <div class="settings-slider-row">
             <span>Hiệu ứng (SFX): <strong data-setting="sfx-volume-label">${sfxPct}%</strong></span>
             <input type="range" min="0" max="100" step="5" value="${sfxPct}" data-setting="sfx-volume" />
+          </div>
+          <div class="settings-timer-box">
+            <div class="settings-timer-head">
+              <span>⏱ Thời gian đếm ngược:</span>
+              <strong>${defSec ? `Cố định ${defSec}s / câu` : 'Theo từng câu (15–35s)'}</strong>
+            </div>
+            <div class="settings-timer-presets">
+              <button class="rpg-btn secondary settings-mini-btn ${defSec === null ? 'active' : ''}" data-setting-preset="">Theo từng câu</button>
+              ${COUNTDOWN_PRESETS.map(
+                (s) =>
+                  `<button class="rpg-btn secondary settings-mini-btn ${defSec === s ? 'active' : ''}" data-setting-preset="${s}">${s}s</button>`
+              ).join('')}
+            </div>
+            <div class="settings-timer-inputs">
+              <label>
+                Mỗi câu (giây):
+                <input type="number" class="settings-number-input" min="${MIN_COUNTDOWN_SECONDS}" max="${MAX_COUNTDOWN_SECONDS}" step="1" placeholder="Mặc định" value="${defSec ?? ''}" data-setting="default-countdown" />
+              </label>
+              <label>
+                Lượt nói Q25 (giây):
+                <input type="number" class="settings-number-input" min="${MIN_COUNTDOWN_SECONDS}" max="${MAX_COUNTDOWN_SECONDS}" step="1" placeholder="30" value="${presSec ?? ''}" data-setting="presentation-countdown" />
+              </label>
+              <button class="rpg-btn secondary settings-mini-btn" data-setting="apply-countdown">Áp dụng</button>
+            </div>
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
             <button class="rpg-btn secondary" data-setting="test-sfx">🔊 Thử âm thanh</button>
